@@ -1,14 +1,12 @@
+import { Button } from 'antd';
 import { tv } from 'tailwind-variants';
 
 const buttonClasses = tv({
     base: 'rounded transition-colors',
     variants: {
         color: {
-            primary: 'bg-[#3554D1] text-white hover:bg-[#0A58CA]',
-            secondary: 'bg-[#13357B] text-white hover:bg-[#0A58CA]',
-            customBlue: 'bg-[#0D2857] text-white hover:bg-[#0A58CA]',
-            paleBlue: 'bg-[#F5F6FD] text-[#051036] hover:bg-[#0A58CA]',
-            none: "bg-transparent text-[#051036]"
+            primary: 'bg-[#3554D1] text-white',
+            none: ""
         },
         flexCenter: {
             true: "flex justify-center items-center gap-2"
@@ -16,17 +14,10 @@ const buttonClasses = tv({
         size: {
             base: "px-3 py-1"
         },
-        border: {
-            primary: 'border-2 border-[#3554D1]',
-            secondary: 'border-2 border-[#4318BF]',
-        },
-        gradient: {
-            navyBlue: 'bg-gradient-to-r from-[rgba(12,22,64,0.8)] to-[rgba(12,22,64,0.4)] text-white'
-        }
     },
     defaultVariants: {
         color: 'primary',
-        size: "base"
+        size: "base",
     },
 });
 
@@ -52,12 +43,13 @@ const buttonClasses = tv({
  */
 export const ButtonElm = ({ variants, children, ...rest }) => {
     return (
-        <button
+        <Button
+            type='primary'
             className={buttonClasses(variants)}
             {...rest}
         >
             {children}
-        </button>
+        </Button>
     )
 };
 

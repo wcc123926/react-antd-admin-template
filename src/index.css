@@ -10,39 +10,26 @@
 
 body {
   font-family: "Jost", sans-serif;
-  background-color: #FFFFFF;
+  background-color: #FAFAFA;
   margin: 0 auto;
-  max-width: 1920px;
 }
 
 .roboto {
   font-family: "Roboto", sans-serif !important;
 }
 
-
 #root {
   min-height: 100vh;
 }
 
-
-/* For top nav Profile menu */
-.arrow::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 15px;
-  height: 15px;
-  background-color: white;
-  transform: translateY(-50%) rotate(45deg);
-  z-index: -10;
+/* Hide default increase and decrease button of numeric inputs */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
-/*  */
-
-.edge-spacing {
-  @apply px-3 md:px-16 lg:px-20 xl:px-28;
-}
-
-.title {
-  @apply text-3xl font-semibold
+input[type='number'] {
+  -moz-appearance: textfield;
+  /* Firefox */
 }

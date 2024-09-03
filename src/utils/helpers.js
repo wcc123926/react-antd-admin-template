@@ -25,7 +25,7 @@ export const upperFirst = (str) => {
  * @param {'success' | 'error'} type
  * @param {string} message
  */
-export const showToast = (type, msg) => {
+export const showMessage = (type, msg) => {
     if (type === 'success') {
         message.success(msg);
     } else if (type === 'error') {
@@ -38,7 +38,7 @@ export const handleError = (error) => {
     if (error.response?.data?.message === "Invalid access token") {
         message = "Your session has expired. Please log in again to continue."
     }
-    showToast('error', message);
+    showMessage('error', message);
 };
 
 
@@ -48,12 +48,12 @@ export const handleError = (error) => {
  */
 export const formatDate = (date) => {
     const formattedTime = dayjs(date).format('hh:mm A, DD MMM, YYYY');
-    return formattedTime;
+    return date ? formattedTime : "N/A";
 }
 
 export const displayDate = (date) => {
-    const formattedTime = dayjs(date).format('DD-MM-YYYY');
-    return formattedTime;
+    const formattedTime = dayjs(date).format('DD-MM-YYYY h:mm a');
+    return date ? formattedTime : "N/A";
 }
 
 /**

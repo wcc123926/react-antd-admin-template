@@ -9,26 +9,35 @@ import { GoPersonFill } from "react-icons/go";
 import { BiSupport } from "react-icons/bi";
 import { FaScrewdriverWrench } from "react-icons/fa6";
 import { FiLogOut } from "react-icons/fi";
-import { ButtonElm } from '../components';
+import { ButtonElm, OverlayLoading } from '../components';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { scrollToTop } from '../utils/helpers';
+import { useLogOut } from '../apis/authApi';
 
 const { Header, Content, Footer, Sider } = Layout;
 
-const appTheme = 'light';
 
 const siderStyle = {
     overflow: 'auto',
-    height: '93vh',
+    height: '100vh',
     scrollbarWidth: 'thin',
     scrollbarColor: 'unset',
 };
 
-const layoutRightStyle = {
+const contentStyle = {
     overflow: 'auto',
-    height: '60vh',
+    height: '90vh',
     scrollbarWidth: 'thin',
     scrollbarColor: 'unset',
+};
+
+const footerStyle = {
+    // overflow: 'auto',
+    // height: '10vh',
+    // scrollbarWidth: 'thin',
+    // scrollbarColor: 'unset',
+    textAlign: "center",
+    margin: 0
 };
 
 function getItem(label, key, icon, children) {
@@ -47,93 +56,102 @@ const items = [
     getItem('Mass Notification', 'sub1', <FaBell />, [
         getItem('Options', '/mass-notification/options'),
     ]),
+    getItem('Artists Management', '/artists-management', <GoPersonFill />),
     getItem('Support', '/support', <BiSupport />),
     getItem('Settings', '/settings', <FaScrewdriverWrench />),
-    getItem('Artists 1', '/artists-management', <GoPersonFill />),
 ];
 
 const Sidebar = () => {
+
     const navigate = useNavigate();
 
+    const { mutate: logOutMutate, isPending } = useLogOut();
+
     const [selectedKey, setSelectedKey] = useState(
-        () => localStorage.getItem('selectedMenuKey') || '/'
+        () => sessionStorage.getItem('selectedMenuKey') || '/'
     );
 
     const [collapsed, setCollapsed] = useState(false);
     const {
-        token: { colorBgContainer, colorText, borderRadiusLG },
+        token: { colorBgContainer },
     } = theme.useToken();
 
     const handleMenuClick = ({ key }) => {
         setSelectedKey(key);
-        localStorage.setItem('selectedMenuKey', key);
+        sessionStorage.setItem('selectedMenuKey', key);
         navigate(key);
         scrollToTop();
     };
 
+    const handleLogout = () => {
+        logOutMutate()
+    }
+
     return (
-        <Layout style={{ minHeight: '100vh' }}>
-            <Sider
-                width={210}
-                style={siderStyle}
-                collapsible
-                collapsed={collapsed}
-                onCollapse={setCollapsed}
-                theme={appTheme}
-            >
-                <div style={{ padding: '16px', textAlign: 'center' }}>
-                    <img
-                        src={logoImg}
-                        className='w-full object-contain' alt="OlaTicket"
-                    />
-                </div>
-                <Menu
-                    theme={appTheme}
-                    selectedKeys={[selectedKey]}
-                    mode="inline"
-                    items={items}
-                    onClick={handleMenuClick}
-                />
-            </Sider>
+        <>
+            {(isPending) &&
+                <OverlayLoading />
+            }
 
-            <Layout>
-                <Header
-                    className='h-[10vh] flex justify-end items-center'
-                    style={{
-                        background: colorBgContainer,
-                        padding: '0 24px',
-                    }}
+            <Layout style={{ minHeight: '100vh' }}>
+                <Sider
+                    width={210}
+                    style={siderStyle}
+                    collapsible
+                    collapsed={collapsed}
+                    onCollapse={setCollapsed}
+                    theme={"light"}
                 >
-                    <Space align="center">
-                        <ButtonElm
-                            onClick={() => console.log("Logout Clicked")}
-                            variants={{ color: 'none', flexCenter: true }}
-                        >
-                            <FiLogOut />
-                            <div style={{ color: colorText }}>Logout</div>
-                        </ButtonElm>
-                    </Space>
-                </Header>
+                    <div className='px-4 h-[10vh] text-center'>
+                        <img
+                            src={logoImg}
+                            className='w-full h-full object-contain' alt="Ola Ticket"
+                        />
+                    </div>
+                    <Menu
+                        theme={"light"}
+                        selectedKeys={[selectedKey]}
+                        mode="inline"
+                        items={items}
+                        onClick={handleMenuClick}
+                    />
+                </Sider>
 
-                <Layout style={layoutRightStyle}>
-                    <Content style={{ margin: '24px 16px 0', overflow: 'initial' }}>
-                        <div
-                            style={{
-                                padding: 24,
-                                background: colorBgContainer,
-                                borderRadius: borderRadiusLG,
-                            }}
-                        >
-                            <Outlet />
+                <Layout>
+                    <Header
+                        className='h-[10vh] flex justify-end items-center'
+                        style={{
+                            background: colorBgContainer,
+                            padding: '0 24px',
+                        }}
+                    >
+                        <Space align="center">
+                            <ButtonElm
+                                type={"default"}
+                                onClick={handleLogout}
+                                variants={{ color: "none", flexCenter: true }}
+                            >
+                                <FiLogOut />
+                                <div>Logout</div>
+                            </ButtonElm>
+                        </Space>
+                    </Header>
+
+                    <Layout >
+                        <div style={contentStyle}>
+                            <Content className='h-fit'>
+                                <Outlet />
+                            </Content>
+                            <Footer style={footerStyle} >
+                                Ola Ticket 2024 © AusnepIT Solutions.
+                            </Footer>
                         </div>
-                    </Content>
-                </Layout>
+                    </Layout>
 
-                <Footer style={{ textAlign: 'center' }}>
-                    Ola Ticket 2024 © AusnepIT Solutions.
-                </Footer>
+
+                </Layout>
             </Layout>
-        </Layout>
+        </>
     );
 };
 

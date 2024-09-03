@@ -1,10 +1,10 @@
 import { ButtonElm } from './common/Button/ButtonElm'
-import Spinner from './common/Spinner/Spinner'
 import BreadCrumbs from './BreadCrumbs/BreadCrumbs'
+import OverlayLoading from './Loading/OverlayLoading'
 
 
 export {
-    Spinner,
     BreadCrumbs,
-    ButtonElm
+    ButtonElm,
+    OverlayLoading
 };
