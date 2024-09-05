@@ -1,20 +1,27 @@
 import React, { useState } from 'react';
-import { Layout, Menu, Space, theme } from 'antd';
-import { logoImg } from '../assets';
+import { Button, Layout, Menu, Space, theme } from 'antd';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { ButtonElm, OverlayLoading } from '../components';
+import { scrollToTop } from '../utils/helpers';
+import { useLogOut } from '../apis/authApi';
+import { themeData } from '../redux/storage/action';
+import { logoImg, logoMini } from '../assets';
+
+import {
+    MenuFoldOutlined,
+    MenuUnfoldOutlined,
+} from '@ant-design/icons';
 import { IoHomeSharp } from "react-icons/io5";
 import { FaTicketSimple } from "react-icons/fa6";
+import { FaScrewdriverWrench } from "react-icons/fa6";
 import { PiListChecks } from "react-icons/pi";
 import { FaBell } from "react-icons/fa";
 import { GoPersonFill } from "react-icons/go";
 import { BiSupport } from "react-icons/bi";
-import { FaScrewdriverWrench } from "react-icons/fa6";
 import { FiLogOut } from "react-icons/fi";
-import { ButtonElm, OverlayLoading } from '../components';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { scrollToTop } from '../utils/helpers';
-import { useLogOut } from '../apis/authApi';
-import { useDispatch, useSelector } from 'react-redux';
-import { themeData } from '../redux/storage/action';
+
+
 
 const { Header, Content, Footer, Sider } = Layout;
 
@@ -109,12 +116,21 @@ const Sidebar = () => {
                     collapsible
                     collapsed={collapsed}
                     onCollapse={setCollapsed}
+                    trigger={null}
                     theme={lightTheme ? "light" : "dark"}
                 >
-                    <div className='px-4 h-[10vh] text-center'>
+                    <div className="px-4 h-[10vh] text-center relative">
+                        <img
+                            src={logoMini}
+                            className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                                }`}
+                            alt="Ola Ticket Mini"
+                        />
                         <img
                             src={logoImg}
-                            className='w-full h-full object-contain' alt="Ola Ticket"
+                            className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
+                                }`}
+                            alt="Ola Ticket"
                         />
                     </div>
                     <Menu
@@ -128,12 +144,21 @@ const Sidebar = () => {
 
                 <Layout>
                     <Header
-                        className='h-[10vh] flex justify-end items-center'
+                        className='h-[10vh] pl-0 pr-5 flex justify-between items-center'
                         style={{
-                            background: colorBgContainer,
-                            padding: '0 24px',
+                            background: colorBgContainer
                         }}
                     >
+                        <Button
+                            type="text"
+                            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                            onClick={() => setCollapsed(!collapsed)}
+                            style={{
+                                fontSize: '16px',
+                                width: 64,
+                                height: 64,
+                            }}
+                        />
                         <Space align="center">
                             <ButtonElm
                                 type={"default"}
