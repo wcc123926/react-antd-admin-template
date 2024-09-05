@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Layout, Menu, Space, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -81,6 +81,10 @@ const Sidebar = () => {
     const [selectedKey, setSelectedKey] = useState(
         () => sessionStorage.getItem('selectedMenuKey') || location.pathname
     );
+    useEffect(() => {
+        return () => { setSelectedKey('/') }
+    }, [])
+
 
     const [collapsed, setCollapsed] = useState(false);
     const {

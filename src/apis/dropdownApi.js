@@ -15,3 +15,34 @@ export const useTicketCatDropApi = (trigger) => {
         enabled: !!trigger
     })
 };
+/*************************************************************************************************** */
+
+const venueDropApi = async () => {
+    const url = `/`;
+    const response = await axiosInstance.get(url);
+    return response.data;
+};
+
+export const useVenueDropApi = (trigger) => {
+    return useQuery({
+        queryFn: () => venueDropApi(),
+        queryKey: ["venueDropApi"],
+        enabled: !!trigger
+    })
+};
+
+/*************************************************************************************************** */
+const eventCategoryApi = async () => {
+    const url = `/`;
+    const response = await axiosInstance.get(url);
+    return response.data;
+};
+
+export const useEventCategoryApi = (trigger) => {
+    return useQuery({
+        queryFn: () => eventCategoryApi(),
+        queryKey: ["eventCategoryApi"],
+        enabled: !!trigger
+    })
+};
+/*************************************************************************************************** */

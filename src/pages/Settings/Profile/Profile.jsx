@@ -1,4 +1,4 @@
-import { Button, Divider, Form, Image, Input, InputNumber, Space, Upload, message, theme } from 'antd';
+import { Divider, Form, Image, Input, InputNumber, Space, Upload, theme } from 'antd';
 import Title from 'antd/es/typography/Title';
 import React, { useEffect, useState } from 'react';
 import { UploadOutlined } from '@ant-design/icons';
@@ -124,9 +124,9 @@ const Profile = () => {
                                         name="image"
                                         showUploadList={false}
                                         onChange={handleImageChange}
-                                        beforeUpload={() => false} // Prevent automatic upload
                                         disabled={!isEditing}
                                         accept="image/*"
+                                        maxCount={1}
                                     >
                                         <Image src={imagePreview} alt='Profile' className='w-full aspect-square object-cover cursor-default object-top' />
                                         {isEditing && (

@@ -10,7 +10,6 @@
 
 body {
   font-family: "Jost", sans-serif;
-  background-color: #FAFAFA;
   margin: 0 auto;
 }
 
@@ -32,4 +31,58 @@ input[type='number']::-webkit-outer-spin-button {
 input[type='number'] {
   -moz-appearance: textfield;
   /* Firefox */
+}
+
+/*******************************************************************************************/
+
+.quill>* {
+  border-color: inherit !important;
+  color: inherit !important;
+}
+
+.quill>.ql-toolbar {
+  border-radius: 10px 10px 0 0;
+  border-color: inherit !important;
+  /* Ensures toolbar border matches theme */
+}
+
+.quill>.ql-container {
+  font-size: inherit;
+  border-radius: 0 0 10px 10px;
+  border-color: inherit !important;
+  /* Ensures container border matches theme */
+}
+
+.ql-toolbar.ql-snow .ql-picker-label {
+  color: inherit !important;
+  opacity: 0.76;
+}
+
+.ql-snow .ql-picker {
+  color: inherit !important;
+}
+
+.quill>.ql-container>.ql-editor.ql-blank::before {
+  color: inherit;
+}
+
+.ql-snow.ql-toolbar button svg {
+  opacity: 0.76;
+  color: currentColor;
+}
+
+.ql-snow .ql-stroke {
+  stroke: currentColor !important;
+}
+
+.ql-snow .ql-fill {
+  fill: currentColor !important;
+}
+
+.ql-picker-item {
+  color: #444 !important;
+}
+
+.ql-snow .ql-editor {
+  border-color: inherit !important;
 }

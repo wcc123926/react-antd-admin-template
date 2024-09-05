@@ -139,7 +139,7 @@ const EventsManage = () => {
                     <Space className='mb-5 flex justify-between items-center gap-3'>
                         <ButtonElm
                             onClick={() => setOpenAdd(true)}
-                        >Add Ticket
+                        >Add Event
                         </ButtonElm>
                         <Search
                             placeholder="Search tickets"

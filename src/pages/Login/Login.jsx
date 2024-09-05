@@ -1,5 +1,5 @@
 import React from 'react';
-import { Form, Input, Button, Typography, theme } from 'antd';
+import { Form, Input, Button, Typography, theme, Layout } from 'antd';
 import { logoImg } from '../../assets';
 import { useLogin } from '../../apis/authApi';
 import { OverlayLoading } from '../../components';
@@ -30,7 +30,7 @@ const Login = () => {
                 <OverlayLoading />
             }
 
-            <div className="min-h-screen flex items-center justify-center">
+            <Layout className="min-h-screen flex items-center justify-center">
                 <div className="w-full max-w-md p-8 space-y-8 rounded-lg shadow-lg" style={{ background: colorBgContainer }}>
                     <div className='px-10 text-center'>
                         <img
@@ -72,7 +72,7 @@ const Login = () => {
                         </Form.Item>
                     </Form>
                 </div>
-            </div>
+            </Layout>
         </>
     );
 };

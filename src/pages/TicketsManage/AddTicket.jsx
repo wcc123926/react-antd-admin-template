@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Drawer, Form, Space, Select, Row, Col, InputNumber } from 'antd';
 import { ButtonElm } from '../../components';
 import { useTicketCatDropApi } from '../../apis/dropdownApi';
@@ -15,13 +15,18 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
         value: val.id
     })) : [];
 
-    const { mutate: addMutate, isPending } = useAddTicketApi();
+    const { mutate: addMutate, isPending, isSuccess } = useAddTicketApi();
 
     const onAddFinish = (values) => {
         addMutate(values)
-        form.resetFields();
-        setOpenAdd(false);
     };
+    useEffect(() => {
+        if (isSuccess) {
+            form.resetFields();
+            setOpenAdd(false);
+        }
+    }, [isSuccess, form, setOpenAdd])
+
 
     const onClose = () => {
         setOpenAdd(false);
@@ -38,7 +43,12 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
                 destroyOnClose={true}
                 extra={
                     <Space>
-                        <ButtonElm onClick={onClose}>Cancel</ButtonElm>
+                        <ButtonElm
+                            variants={{ color: "none" }}
+                            type="default"
+                            onClick={onClose}
+                        >Cancel
+                        </ButtonElm>
                         <ButtonElm
                             disabled={isPending}
                             htmlType="submit"
@@ -52,6 +62,13 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
                 <Form
                     form={form}
                     layout="vertical"
+                    initialValues={{
+                        event: null,
+                        type: "paid",
+                        kind_id: null,
+                        total: null,
+                        price: null
+                    }}
                     onFinish={onAddFinish}
                 >
                     <Row gutter={16}>

@@ -12,32 +12,44 @@ const App = () => {
   const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
   const newTheme = lightTheme ? theme.defaultAlgorithm : theme.darkAlgorithm;
 
+  const {
+    token: { colorText },
+  } = theme.useToken();
+
+
   return (
     <div>
       <ConfigProvider
         theme={{
           algorithm: newTheme,
+          token: {
+            colorBgContainer: lightTheme ? '#FFFFFF' : '#141414',
+            colorBgLayout: lightTheme ? '#F5F5F5' : '#080808',
+            colorBgContainerSecondary: lightTheme ? '#FAFAFA' : '#191919',
+          },
         }}
       >
-        <Routes>
+        <div style={{ color: colorText }}>
+          <Routes>
 
-          <Route path='/login' element={<Login />} />
+            <Route path='/login' element={<Login />} />
 
-          <Route element={<RequireAuth />}>
-            <Route element={<Sidebar />}>
-              <Route path='/' element={<Home />} />
-              <Route path='/events-management' element={<EventsManage />} />
-              <Route path='/tickets-management' element={<TicketsManage />} />
-              <Route path='/mass-notification/options' element={<Home />} />
-              <Route path='/support' element={<Support />} />
-              <Route path='/settings' element={<Settings />} />
-              <Route path='/settings/profile' element={<Profile />} />
-              <Route path='/artists-management' element={<ArtistsManage />} />
-              <Route path='*' element={<NotFound />} />
+            <Route element={<RequireAuth />}>
+              <Route element={<Sidebar />}>
+                <Route path='/' element={<Home />} />
+                <Route path='/events-management' element={<EventsManage />} />
+                <Route path='/tickets-management' element={<TicketsManage />} />
+                <Route path='/mass-notification/options' element={<Home />} />
+                <Route path='/support' element={<Support />} />
+                <Route path='/settings' element={<Settings />} />
+                <Route path='/settings/profile' element={<Profile />} />
+                <Route path='/artists-management' element={<ArtistsManage />} />
+                <Route path='*' element={<NotFound />} />
+              </Route>
             </Route>
-          </Route>
 
-        </Routes>
+          </Routes>
+        </div>
       </ConfigProvider>
     </div>
   )
