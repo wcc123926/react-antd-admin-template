@@ -8,9 +8,10 @@ const ticketCatDropApi = async () => {
     return response.data;
 };
 
-export const useTicketCatDropApi = () => {
+export const useTicketCatDropApi = (trigger) => {
     return useQuery({
         queryFn: () => ticketCatDropApi(),
         queryKey: ["ticketCatDropApi"],
+        enabled: !!trigger
     })
 };

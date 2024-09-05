@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Input, Table, theme } from 'antd';
+import { Button, Input, Space, Table, theme } from 'antd';
 import Title from 'antd/es/typography/Title';
 import AddTicket from './AddTicket';
 import { ButtonElm } from '../../components';
@@ -104,7 +104,7 @@ const TicketsManage = () => {
 
                 <div className=' px-2 py-4 md:p-7' style={{ background: colorBgContainer, borderRadius: borderRadiusLG }}>
 
-                    <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between' }}>
+                    <Space className='mb-5 flex justify-between items-center gap-3'>
                         <ButtonElm
                             onClick={() => setOpenAdd(true)}
                         >Add Ticket
@@ -115,7 +115,7 @@ const TicketsManage = () => {
                             style={{ width: 300 }}
                             allowClear
                         />
-                    </div>
+                    </Space>
 
                     <div>
                         <Table

@@ -1,19 +1,22 @@
 import React from 'react'
 import Sidebar from './layout/Sidebar'
 import { Route, Routes } from 'react-router-dom'
-import { ArtistsManage, EventsManage, Home, Login, NotFound, Settings, Support } from './pages'
+import { ArtistsManage, EventsManage, Home, Login, NotFound, Profile, Settings, Support } from './pages'
 import RequireAuth from './layout/RequireAuth'
 import { ConfigProvider, theme } from 'antd';
 import TicketsManage from './pages/TicketsManage/TicketsManage'
+import { useSelector } from 'react-redux'
 
 const App = () => {
-  return (
 
+  const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
+  const newTheme = lightTheme ? theme.defaultAlgorithm : theme.darkAlgorithm;
+
+  return (
     <div>
       <ConfigProvider
         theme={{
-          // algorithm: theme.darkAlgorithm,
-          algorithm: theme.defaultAlgorithm,
+          algorithm: newTheme,
         }}
       >
         <Routes>
@@ -28,6 +31,7 @@ const App = () => {
               <Route path='/mass-notification/options' element={<Home />} />
               <Route path='/support' element={<Support />} />
               <Route path='/settings' element={<Settings />} />
+              <Route path='/settings/profile' element={<Profile />} />
               <Route path='/artists-management' element={<ArtistsManage />} />
               <Route path='*' element={<NotFound />} />
             </Route>

@@ -5,29 +5,22 @@ const buttonClasses = tv({
     base: 'rounded transition-colors',
     variants: {
         color: {
-            primary: 'bg-[#3554D1] text-white',
+            primary: 'bg-[#1668DC] text-white',
             none: ""
         },
         flexCenter: {
             true: "flex justify-center items-center gap-2"
         },
-        size: {
-            base: "px-3 py-1"
-        },
     },
     defaultVariants: {
         color: 'primary',
-        size: "base",
     },
 });
 
 /**
  * @typedef {Object} ButtonVariants
- * @property {'primary'|'secondary'|'customBlue'|'paleBlue'| 'none'} [color] - The color variant of the button.
+ * @property {'primary'|'none'} [color] - The color variant of the button.
  * @property {boolean} [flexCenter] - Whether the button has flex and centered content.
- * @property {'base'} [size] - Whether the button has flex and centered content.
- * @property {'primary'|'secondary'} [border] - The border variant of the button.
- * @property {'navyBlue'} [gradient] - The gradient variant of the button.
  */
 
 /**

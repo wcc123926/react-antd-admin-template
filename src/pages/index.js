@@ -5,6 +5,7 @@ import Login from './Login/Login';
 import ArtistsManage from './ArtistsManage/ArtistsManage';
 import Support from './Support/Support';
 import Settings from './Settings/Settings';
+import Profile from './Settings/Profile/Profile';
 
 export {
     Home,
@@ -13,5 +14,6 @@ export {
     ArtistsManage,
     Support,
     Settings,
+    Profile,
     NotFound
 }

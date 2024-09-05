@@ -10,9 +10,11 @@ import { BiSupport } from "react-icons/bi";
 import { FaScrewdriverWrench } from "react-icons/fa6";
 import { FiLogOut } from "react-icons/fi";
 import { ButtonElm, OverlayLoading } from '../components';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { scrollToTop } from '../utils/helpers';
 import { useLogOut } from '../apis/authApi';
+import { useDispatch, useSelector } from 'react-redux';
+import { themeData } from '../redux/storage/action';
 
 const { Header, Content, Footer, Sider } = Layout;
 
@@ -32,10 +34,6 @@ const contentStyle = {
 };
 
 const footerStyle = {
-    // overflow: 'auto',
-    // height: '10vh',
-    // scrollbarWidth: 'thin',
-    // scrollbarColor: 'unset',
     textAlign: "center",
     margin: 0
 };
@@ -58,17 +56,23 @@ const items = [
     ]),
     getItem('Artists Management', '/artists-management', <GoPersonFill />),
     getItem('Support', '/support', <BiSupport />),
-    getItem('Settings', '/settings', <FaScrewdriverWrench />),
+    getItem('Settings', 'subSetting', <FaScrewdriverWrench />, [
+        getItem('Profile', '/settings/profile', <FaScrewdriverWrench />),
+    ]),
 ];
 
 const Sidebar = () => {
 
     const navigate = useNavigate();
+    const dispatch = useDispatch();
+    const location = useLocation();
+
+    const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
 
     const { mutate: logOutMutate, isPending } = useLogOut();
 
     const [selectedKey, setSelectedKey] = useState(
-        () => sessionStorage.getItem('selectedMenuKey') || '/'
+        () => sessionStorage.getItem('selectedMenuKey') || location.pathname
     );
 
     const [collapsed, setCollapsed] = useState(false);
@@ -87,6 +91,11 @@ const Sidebar = () => {
         logOutMutate()
     }
 
+    const handleTheme = () => {
+        if (lightTheme) { dispatch(themeData(false)) }
+        else (dispatch(themeData(true)))
+    }
+
     return (
         <>
             {(isPending) &&
@@ -100,7 +109,7 @@ const Sidebar = () => {
                     collapsible
                     collapsed={collapsed}
                     onCollapse={setCollapsed}
-                    theme={"light"}
+                    theme={lightTheme ? "light" : "dark"}
                 >
                     <div className='px-4 h-[10vh] text-center'>
                         <img
@@ -109,7 +118,7 @@ const Sidebar = () => {
                         />
                     </div>
                     <Menu
-                        theme={"light"}
+                        theme={lightTheme ? "light" : "dark"}
                         selectedKeys={[selectedKey]}
                         mode="inline"
                         items={items}
@@ -126,6 +135,12 @@ const Sidebar = () => {
                         }}
                     >
                         <Space align="center">
+                            <ButtonElm
+                                type={"default"}
+                                onClick={handleTheme}
+                            >Theme
+                            </ButtonElm>
+
                             <ButtonElm
                                 type={"default"}
                                 onClick={handleLogout}

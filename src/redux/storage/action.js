@@ -7,11 +7,8 @@ export const cleanUserData = () => ({
     type: 'CLEAN_USER_INFO',
 })
 
-export const eventBookData = (data) => ({
-    type: 'STORE_EVENT_BOOK_INFO',
+export const themeData = (data) => ({
+    type: 'STORE_THEME_INFO',
     payload: data
 })
 
-export const cleanEventBook = () => ({
-    type: 'CLEAN_EVENT_BOOK_INFO',
-})

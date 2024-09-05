@@ -1,7 +1,6 @@
-
 const initialState = {
     userData: null,
-    eventBookData: null
+    lightTheme: true
 }
 
 const storageReducer = (state = initialState, action) => {
@@ -19,16 +18,10 @@ const storageReducer = (state = initialState, action) => {
                 userData: null
             }
 
-        case "STORE_EVENT_BOOK_INFO":
+        case "STORE_THEME_INFO":
             return {
                 ...state,
-                eventBookData: action.payload
-            }
-
-        case "CLEAN_EVENT_BOOK_INFO":
-            return {
-                ...state,
-                eventBookData: null
+                lightTheme: action.payload
             }
 
         default:

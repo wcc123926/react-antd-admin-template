@@ -9,7 +9,7 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
 
     const [form] = Form.useForm();
 
-    const { data: ticketCatDrop } = useTicketCatDropApi() || {};
+    const { data: ticketCatDrop } = useTicketCatDropApi(openAdd) || {};
     const ticketOption = ticketCatDrop?.ticket_kinds?.length ? ticketCatDrop.ticket_kinds.map(val => ({
         label: val.title,
         value: val.id
