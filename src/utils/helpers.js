@@ -35,11 +35,29 @@ export const showMessage = (type, msg) => {
 
 export const handleError = (error) => {
     let message = error.response?.data?.message || 'An error occurred. Please try again.';
-    if (error.response?.data?.message === "Invalid access token") {
-        message = "Your session has expired. Please log in again to continue."
+
+    // Check for "Invalid access token" message
+    if (message === "Invalid access token") {
+        message = "Your session has expired. Please log in again to continue.";
     }
-    showMessage('error', message);
+
+    // Safely handle potential validation errors
+    const errors = error.response?.data?.error;
+    if (errors && typeof errors === 'object') {
+        Object.entries(errors).forEach(([field, messages]) => {
+            if (Array.isArray(messages)) {
+                messages.forEach((msg) => {
+                    if (msg) {
+                        showMessage('error', `${field}: ${msg}`);
+                    }
+                });
+            }
+        });
+    } else {
+        showMessage('error', message);
+    }
 };
+
 
 
 /**

@@ -3,7 +3,7 @@ import Sidebar from './layout/Sidebar'
 import { Route, Routes } from 'react-router-dom'
 import { ArtistsManage, EventsManage, Home, Login, NotFound, Profile, Settings, Support } from './pages'
 import RequireAuth from './layout/RequireAuth'
-import { ConfigProvider, theme } from 'antd';
+import { Affix, ConfigProvider, theme } from 'antd';
 import TicketsManage from './pages/TicketsManage/TicketsManage'
 import { useSelector } from 'react-redux'
 
@@ -13,19 +13,23 @@ const App = () => {
   const newTheme = lightTheme ? theme.defaultAlgorithm : theme.darkAlgorithm;
 
   const {
-    token: { colorText },
+    token: { colorText, boxShadow, colorBgLayout, colorBgContainer, contentBg },
   } = theme.useToken();
 
 
   return (
     <div>
+
       <ConfigProvider
         theme={{
           algorithm: newTheme,
           token: {
-            colorBgContainer: lightTheme ? '#FFFFFF' : '#141414',
-            colorBgLayout: lightTheme ? '#F5F5F5' : '#080808',
+            colorBgContainer: lightTheme ? colorBgContainer : '#141414',
+            colorBgLayout: lightTheme ? colorBgLayout : '#080808',
             colorBgContainerSecondary: lightTheme ? '#FAFAFA' : '#191919',
+            boxShadow: lightTheme
+              ? boxShadow
+              : 'rgba(0, 0, 0, 1) 0px -2px 10px',
           },
         }}
       >
@@ -51,7 +55,7 @@ const App = () => {
           </Routes>
         </div>
       </ConfigProvider>
-    </div>
+    </div >
   )
 }
 

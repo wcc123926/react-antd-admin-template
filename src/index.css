@@ -17,8 +17,15 @@ body {
   font-family: "Roboto", sans-serif !important;
 }
 
-#root {
-  min-height: 100vh;
+.cell-center {
+  @apply flex justify-center items-center w-full h-full
+}
+
+.ant-table-row-expand-icon {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
 }
 
 /* Hide default increase and decrease button of numeric inputs */
@@ -30,8 +37,8 @@ input[type='number']::-webkit-outer-spin-button {
 
 input[type='number'] {
   -moz-appearance: textfield;
-  /* Firefox */
 }
+
 
 /*******************************************************************************************/
 
@@ -85,4 +92,27 @@ input[type='number'] {
 
 .ql-snow .ql-editor {
   border-color: inherit !important;
+}
+
+
+
+/* Scrollbar custom view */
+@media screen and (min-width: 1024px) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    /* background: #F1F1F1; */
+  }
+
+  ::-webkit-scrollbar-thumb {
+    /* background: #C1C1C1; */
+    border-radius: 6px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    /* background: #A8A8A8; */
+  }
 }

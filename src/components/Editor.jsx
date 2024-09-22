@@ -1,5 +1,6 @@
 import { theme } from "antd";
-import ReactQuill from "react-quill";
+import { useRef } from "react";
+import ReactQuill from 'react-quill-new';
 import "react-quill/dist/quill.snow.css";
 
 
@@ -17,6 +18,8 @@ const formats = ["header", "bold", "italic", "underline", "strike", "blockquote"
 
 const Editor = ({ placeholder, className, ...rest }) => {
 
+    const quillRef = useRef(null);
+
     const {
         token: { colorBorder, colorText, colorBgContainer, borderRadiusLG }
     } = theme.useToken();
@@ -24,6 +27,7 @@ const Editor = ({ placeholder, className, ...rest }) => {
     return (
         <>
             <ReactQuill
+                ref={quillRef}
                 style={{
                     borderColor: colorBorder,
                     color: colorText,

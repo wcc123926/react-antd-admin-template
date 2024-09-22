@@ -74,7 +74,7 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Event*"
+                                label="Event"
                                 name="event"
                                 rules={[{ required: true, message: 'Please select an event' }]}
                             >
@@ -88,7 +88,7 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
                         </Col>
                         <Col span={12}>
                             <Form.Item
-                                label="Ticket Type*"
+                                label="Ticket Type"
                                 name="type"
                                 rules={[{ required: true, message: 'Please select a ticket type' }]}
                             >
@@ -106,7 +106,7 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Ticket Kind*"
+                                label="Ticket Kind"
                                 name="kind_id"
                                 rules={[{ required: true, message: 'Please select a ticket kind' }]}
                             >
@@ -118,7 +118,7 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
                         </Col>
                         <Col span={12}>
                             <Form.Item
-                                label="Total No. of Tickets*"
+                                label="Total No. of Tickets"
                                 name="total"
                                 rules={[{ required: true, message: 'Please enter the total number of tickets' }]}
                             >
@@ -130,7 +130,7 @@ const AddTicket = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Price Per Ticket*"
+                                label="Price Per Ticket"
                                 name="price"
                                 dependencies={['type']}
                                 rules={[

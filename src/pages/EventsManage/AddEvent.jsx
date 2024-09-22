@@ -1,12 +1,13 @@
-import React, { useEffect } from 'react';
-import { Drawer, Form, Space, Select, Row, Col, Input, Checkbox, DatePicker, InputNumber, Upload, Button, theme } from 'antd';
-import { UploadOutlined } from '@ant-design/icons';
+import React, { useState } from 'react';
+import { Drawer, Form, Space, Select, Row, Col, Input, Checkbox, DatePicker, InputNumber, Upload, Button, theme, Divider } from 'antd';
+import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { ButtonElm } from '../../components';
 import dayjs from 'dayjs';
 import { useEventCategoryApi, useVenueDropApi } from '../../apis/dropdownApi';
 import { useAddEventApi } from '../../apis/eventManageApi';
 import "react-quill/dist/quill.snow.css";
 import Editor from '../../components/Editor';
+import AddVenue from './AddVenue';
 
 
 const AddEvent = ({ openAdd, setOpenAdd }) => {
@@ -14,26 +15,26 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
     const [form] = Form.useForm();
 
     const {
-        token: { colorBgContainer, colorBgContainerSecondary, colorBorder, colorBorderSecondary, colorText },
+        token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary, colorText },
     } = theme.useToken();
 
+    const [openVenueAdd, setOpenVenueAdd] = useState(false)
 
-    const { data: eventCategoryDrop } = useEventCategoryApi() || {};
-    const eventCategoryOptions = eventCategoryDrop?.categories?.map(val => ({
+    const { data: eventCategoryDrop } = useEventCategoryApi(openAdd) || {};
+    const eventCategoryOptions = eventCategoryDrop?.category?.map(val => ({
         label: val.title,
         value: val.id
     })) || [];
 
-    const { data: venueDrop } = useVenueDropApi() || {};
-    const venueOptions = venueDrop?.venues?.map(val => ({
-        label: val.name,
+    const { data: venueDrop } = useVenueDropApi(openAdd) || {};
+    const venueOptions = venueDrop?.venue?.map(val => ({
+        label: val.venue,
         value: val.id
     })) || [];
 
-    const { mutate: addMutate, isPending, isSuccess } = useAddEventApi();
+    const { mutate: addMutate, isPending } = useAddEventApi();
 
     const normFile = (e) => {
-        console.log('Upload event:', e);
         if (Array.isArray(e)) {
             return e;
         }
@@ -42,19 +43,37 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
 
     const onAddFinish = (values) => {
         console.log(values)
-        // addMutate(values);
+        // addMutate(values, {
+        //     onSuccess: () => {
+        //         form.resetFields();
+        //         setOpenAdd(false);
+        //     }
+        // });
     };
-
-    useEffect(() => {
-        if (isSuccess) {
-            form.resetFields();
-            setOpenAdd(false);
-        }
-    }, [isSuccess, form, setOpenAdd]);
 
     const onClose = () => {
         setOpenAdd(false);
+        form.resetFields();
     };
+
+    const openVenueModal = () => {
+        setOpenVenueAdd(true)
+    }
+    /*Form onChange***************************************************** */
+
+    const onChangeCat = (valId) => {
+        const newStatus = eventCategoryDrop?.category?.find(val => val.id === valId)?.status;
+        form.setFieldValue("status", newStatus);
+    }
+
+    const onChangeVenue = (valId) => {
+        const newStatus = venueDrop?.venue?.find(val => val.id === valId);
+        console.log(newStatus)
+        form.setFieldsValue({
+            ...newStatus,
+            venue_id: newStatus.id
+        });
+    }
 
     return (
         <Drawer
@@ -83,14 +102,19 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                 </Space>
             }
         >
+
             <Form
                 form={form}
                 layout="vertical"
                 onFinish={onAddFinish}
+                initialValues={{
+                    category: null,
+                    status: null
+                }}
             >
                 <div
                     style={{ backgroundColor: colorBgContainerSecondary, borderColor: colorBorderSecondary }}
-                    className="flex flex-col gap-3 p-4 pt-8 pb-0 my-8 relative border rounded-lg"
+                    className="flex flex-col gap-3 p-4 pt-8 pb-0 mb-8 mt-4 relative border rounded-lg"
                 >
                     <span
                         style={{ backgroundColor: colorBgContainer, borderColor: colorBorderSecondary }}
@@ -101,11 +125,14 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Event Category*"
-                                name="event_category"
+                                label="Category"
+                                name="category"
                                 rules={[{ required: true, message: 'Please select an event category' }]}
                             >
                                 <Select
+                                    showSearch
+                                    filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                                    onChange={onChangeCat}
                                     placeholder="--Select any one--"
                                     options={eventCategoryOptions}
                                 />
@@ -113,32 +140,10 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                         </Col>
                         <Col span={12}>
                             <Form.Item
-                                label="Category*"
-                                name="category"
-                                rules={[{ required: true, message: 'Please select a category' }]}
-                            >
-                                <Select placeholder="--Select any one--" />
-                            </Form.Item>
-                        </Col>
-                    </Row>
-
-                    <Row gutter={16}>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Title*"
-                                name="title"
-                                rules={[{ required: true, message: 'Please enter the event title' }]}
-                            >
-                                <Input placeholder="Enter title..." />
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Status*"
+                                label="Status"
                                 name="status"
-                                rules={[{ required: true, message: 'Please select the event status' }]}
                             >
-                                <Select placeholder="--Select any one--" options={[
+                                <Select disabled={true} placeholder="--Select any one--" options={[
                                     { value: 'active', label: 'Active' },
                                     { value: 'inactive', label: 'Inactive' }
                                 ]} />
@@ -147,15 +152,26 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     </Row>
 
                     <Row gutter={16}>
+                        <Col span={12}>
+                            <Form.Item
+                                label="Title"
+                                name="title"
+                                rules={[{ required: true, message: 'Please enter the event title' }]}
+                            >
+                                <Input placeholder="Enter title..." />
+                            </Form.Item>
+                        </Col>
+
+                    </Row>
+
+                    <Row gutter={16}>
                         <Col span={24}>
                             <Form.Item
-                                label="Descriptions*"
-                                name="description"
-                                rules={[{ required: true, message: 'Please enter the event description' }]}
+                                label="Descriptions"
+                                name="detail"
+                                rules={[{ required: true, message: 'Please enter the event detail' }]}
                             >
-                                <Editor
-                                    placeholder={"Write something here..."}
-                                />
+                                <Editor placeholder={"Write something here..."} />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -163,16 +179,25 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Start Date*"
-                                name="start_date"
-                                rules={[{
-                                    required: true, message: 'Please select the start date',
-                                    validator: (_, value) =>
-                                        value && value.isAfter(dayjs()) ? Promise.resolve() : Promise.reject('Start date must be in the future')
-                                }]}
+                                label="Start Date"
+                                name="start"
+                                rules={[
+                                    { required: true, message: 'Please select the start date' },
+                                    () => ({
+                                        validator(_, value) {
+                                            if (!value || value.isAfter(dayjs())) { return Promise.resolve(); }
+                                            return Promise.reject(new Error('Start date must be in the future!'));
+                                        },
+                                    }),
+                                ]}
                             >
-                                <DatePicker className='w-full' />
+                                <DatePicker
+                                    showTime
+                                    format={"YYYY-MM-DD HH:mm:ss"}
+                                    className="w-full"
+                                />
                             </Form.Item>
+
                         </Col>
                         <div className='flex-grow flex justify-evenly gap-3 items-center'>
                             <Form.Item className='m-0' name="featured" valuePropName="checked">
@@ -199,23 +224,39 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Venue*"
+                                label="Venue"
                                 name="venue_id"
                                 rules={[{ required: true, message: 'Please select a venue' }]}
                             >
                                 <Select
                                     placeholder="--Select any one--"
                                     options={venueOptions}
+                                    onChange={onChangeVenue}
+                                    showSearch
+                                    filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                                    dropdownRender={(menu) => (
+                                        <>
+                                            {menu}
+                                            <Divider style={{ margin: '8px 0' }} />
+                                            <ButtonElm
+                                                type="text"
+                                                className='w-full'
+                                                icon={<PlusOutlined />}
+                                                onClick={openVenueModal}
+                                            >
+                                                Add Venue
+                                            </ButtonElm>
+                                        </>
+                                    )}
                                 />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
                             <Form.Item
-                                label="Venue Name*"
-                                name="venue_name"
-                                rules={[{ required: true, message: 'Please enter the venue name' }]}
+                                label="Venue Name"
+                                name="venue"
                             >
-                                <Input placeholder="Enter venue name..." />
+                                <Input readOnly={true} placeholder="Enter venue name..." />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -223,41 +264,18 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Venue Capacity*"
-                                name="venue_capacity"
-                                rules={[{ required: true, message: 'Please enter the venue capacity' }]}
+                                label="Venue Capacity"
+                                name="capacity"
                             >
-                                <InputNumber className="w-full" placeholder="Enter capacity..." />
+                                <InputNumber readOnly={true} className="w-full" placeholder="Enter capacity..." />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
                             <Form.Item
-                                label="Venue Contact Name*"
-                                name="venue_contact_name"
-                                rules={[{ required: true, message: 'Please enter the venue contact name' }]}
+                                label="Venue Contact Name"
+                                name="contact_name"
                             >
-                                <Input placeholder="Enter contact name..." />
-                            </Form.Item>
-                        </Col>
-                    </Row>
-
-                    <Row gutter={16}>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Venue Contact Phone*"
-                                name="venue_contact_phone"
-                                rules={[{ required: true, message: 'Please enter the contact phone number' }]}
-                            >
-                                <InputNumber className="w-full" placeholder="Enter phone number..." />
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Venue Contact Email*"
-                                name="venue_contact_email"
-                                rules={[{ required: true, message: 'Please enter the contact email' }, { type: 'email', message: 'Please enter a valid email' }]}
-                            >
-                                <Input placeholder="Enter email..." />
+                                <Input readOnly={true} placeholder="Enter contact name..." />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -265,23 +283,43 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Venue Address*"
-                                name="venue_address"
-                                rules={[{ required: true, message: 'Please enter the venue address' }]}
+                                label="Venue Contact Phone"
+                                name="contact_phone"
                             >
-                                <Input placeholder="Enter venue address..." />
+                                <InputNumber readOnly={true} className="w-full" placeholder="Enter phone number..." />
+                            </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                            <Form.Item
+                                label="Venue Contact Email"
+                                name="contact_email"
+                                rules={[{ type: 'email', message: 'Please enter a valid email' }]}
+                            >
+                                <Input readOnly={true} placeholder="Enter email..." />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+
+                    <Row gutter={16}>
+                        <Col span={12}>
+                            <Form.Item
+                                label="Venue Address"
+                                name="address"
+                            >
+                                <Input
+                                    readOnly={true}
+                                    placeholder="Enter venue address..."
+                                />
                             </Form.Item>
                         </Col>
 
                         <Col span={12}>
                             <Form.Item
                                 label="Venue Contact Website"
-                                name="venue_contact_website"
-                                rules={[{ type: 'url', message: 'Please enter a valid URL' }]}
+                                name="contact_website"
                             >
                                 <Input
-                                    addonBefore="http://"
-                                    addonAfter=".com"
+                                    readOnly={true}
                                     placeholder="Enter website..."
                                 />
                             </Form.Item>
@@ -303,7 +341,7 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Organizer*"
+                                label="Organizer"
                                 name="organizer"
                                 rules={[{ required: true, message: 'Please enter the organizer name' }]}
                             >
@@ -313,7 +351,7 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
 
                         <Col span={12}>
                             <Form.Item
-                                label="Organizer Email Address*"
+                                label="Organizer Email Address"
                                 name="organizer_email"
                                 rules={[{ required: true, message: 'Please enter the organizer email' }, { type: 'email', message: 'Please enter a valid email' }]}
                             >
@@ -325,7 +363,7 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Organizer Contact*"
+                                label="Organizer Contact"
                                 name="organizer_contact"
                                 rules={[{ required: true, message: 'Please enter the organizer contact number' }]}
                             >
@@ -340,9 +378,9 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                                 getValueFromEvent={normFile}
                             >
                                 <Upload
-                                    name="logo"
+                                    name="image_url"
                                     action="/upload.do"
-                                    accept="image/*"
+                                    accept="image/"
                                     maxCount={1}
                                     listType="picture"
                                 >
@@ -352,10 +390,62 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                         </Col>
                     </Row>
                 </div>
-
             </Form>
+
+            <AddVenue
+                openVenueAdd={openVenueAdd}
+                setOpenVenueAdd={setOpenVenueAdd}
+            />
+
         </Drawer>
     );
 };
 
 export default AddEvent;
+/**
+ * 
+ * body:
+    {
+        "title": "new events",
+        "detail": "aldkfabsldkf dfasdofhasoie",
+        "start": "2024-10-11 04:39:00",
+        "is_featured": 1,
+        "is_popular": 1,
+        "organizer": "rahul",
+        "email": "rahul@gmicl.com",
+        "phone": "9841526352",
+        "image": "{{image_file}}",
+        "cat_id": {{category_id}},
+        "subcat_id":1,
+        "artist_ids": [{{artist_id}}],
+        "ticket_ids": [{{ticket_id}}],
+        "venue_id": {{venue_id}}
+    }
+
+ venue res:
+    {
+        "id": 162,
+        "venue": "Auburn park",
+        "address": "Macquarie Road, Auburn NSW, Australia",
+        "capacity": "100",
+        "contact_name": "Rabina",
+        "contact_phone": "1234567890",
+        "contact_email": "Rabinasabinanco@gmail.com",
+        "contact_website": "https:\/\/www.sabinanco.com",
+        "status": "active",
+        "event_id": null,
+        "added_by": null,
+        "created_at": "2023-02-19T15:41:36.000000Z",
+        "updated_at": "2023-02-19T15:41:36.000000Z"
+    },
+
+ */
+
+
+/**
+ * 
+ * ***********************************
+ *  we create a venue add inside the event add
+ *  make only venue drop required and disable other venue fields
+ *      auto fill them when a venue is selected
+ */

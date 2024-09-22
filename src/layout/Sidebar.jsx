@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Button, Layout, Menu, Space, theme } from 'antd';
+import React, { useState } from 'react';
+import { Button, Divider, Layout, Menu, Space, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ButtonElm, OverlayLoading } from '../components';
@@ -25,25 +25,6 @@ import { FiLogOut } from "react-icons/fi";
 
 const { Header, Content, Footer, Sider } = Layout;
 
-
-const siderStyle = {
-    overflow: 'auto',
-    height: '100vh',
-    scrollbarWidth: 'thin',
-    scrollbarColor: 'unset',
-};
-
-const contentStyle = {
-    overflow: 'auto',
-    height: '90vh',
-    scrollbarWidth: 'thin',
-    scrollbarColor: 'unset',
-};
-
-const footerStyle = {
-    textAlign: "center",
-    margin: 0
-};
 
 function getItem(label, key, icon, children) {
     return {
@@ -74,6 +55,16 @@ const Sidebar = () => {
     const dispatch = useDispatch();
     const location = useLocation();
 
+    const {
+        token: {
+            colorBgContainer,
+            boxShadow,
+            borderRadiusLG,
+            boxShadowSecondary
+        }
+    } = theme.useToken();
+
+
     const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
 
     const { mutate: logOutMutate, isPending } = useLogOut();
@@ -81,15 +72,8 @@ const Sidebar = () => {
     const [selectedKey, setSelectedKey] = useState(
         () => sessionStorage.getItem('selectedMenuKey') || location.pathname
     );
-    useEffect(() => {
-        return () => { setSelectedKey('/') }
-    }, [])
-
 
     const [collapsed, setCollapsed] = useState(false);
-    const {
-        token: { colorBgContainer },
-    } = theme.useToken();
 
     const handleMenuClick = ({ key }) => {
         setSelectedKey(key);
@@ -107,13 +91,27 @@ const Sidebar = () => {
         else (dispatch(themeData(true)))
     }
 
+
+    const siderStyle = {
+        overflow: 'auto',
+        height: '100vh',
+        scrollbarWidth: 'thin',
+        boxShadow: boxShadowSecondary,
+        borderRadius: borderRadiusLG,
+    };
+
+    const layoutStyle = {
+        overflow: 'auto',
+        height: '100vh',
+        scrollbarWidth: 'thin',
+    };
+
     return (
         <>
             {(isPending) &&
                 <OverlayLoading />
             }
-
-            <Layout style={{ minHeight: '100vh' }}>
+            <Layout>
                 <Sider
                     width={210}
                     style={siderStyle}
@@ -123,80 +121,93 @@ const Sidebar = () => {
                     trigger={null}
                     theme={lightTheme ? "light" : "dark"}
                 >
-                    <div className="px-4 h-[10vh] text-center relative">
+                    <div className="px-4 h-[10%] w-full text-center relative">
                         <img
                             src={logoMini}
-                            className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
-                                }`}
+                            className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
                             alt="Ola Ticket Mini"
                         />
                         <img
                             src={logoImg}
-                            className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
-                                }`}
+                            className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}
                             alt="Ola Ticket"
                         />
                     </div>
+                    <Divider style={{ margin: 0, height: "1%" }} />
                     <Menu
                         theme={lightTheme ? "light" : "dark"}
                         selectedKeys={[selectedKey]}
                         mode="inline"
                         items={items}
                         onClick={handleMenuClick}
+                        className='h-[89%]'
                     />
                 </Sider>
-
-                <Layout>
-                    <Header
-                        className='h-[10vh] pl-0 pr-5 flex justify-between items-center'
-                        style={{
-                            background: colorBgContainer
-                        }}
-                    >
-                        <Button
-                            type="text"
-                            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                            onClick={() => setCollapsed(!collapsed)}
+                <Layout style={layoutStyle}>
+                    <div>
+                        <Header
+                            className='sticky z-20 top-3 mx-7 mb-10 mt-3 pl-0 flex justify-between items-center'
                             style={{
-                                fontSize: '16px',
-                                width: 64,
-                                height: 64,
+                                background: colorBgContainer,
+                                boxShadow: boxShadow,
+                                borderRadius: borderRadiusLG,
                             }}
-                        />
-                        <Space align="center">
-                            <ButtonElm
-                                type={"default"}
-                                onClick={handleTheme}
-                            >Theme
-                            </ButtonElm>
+                        >
+                            <Button
+                                type="text"
+                                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                                onClick={() => setCollapsed(!collapsed)}
+                                style={{
+                                    fontSize: '16px',
+                                    width: 64,
+                                    height: 64,
+                                }}
+                            />
+                            <Space align="center">
+                                <ButtonElm
+                                    type={"default"}
+                                    onClick={handleTheme}
+                                >Theme
+                                </ButtonElm>
 
-                            <ButtonElm
-                                type={"default"}
-                                onClick={handleLogout}
-                                variants={{ color: "none", flexCenter: true }}
-                            >
-                                <FiLogOut />
-                                <div>Logout</div>
-                            </ButtonElm>
-                        </Space>
-                    </Header>
+                                <ButtonElm
+                                    type={"default"}
+                                    onClick={handleLogout}
+                                    variants={{ color: "none", flexCenter: true }}
+                                >
+                                    <FiLogOut />
+                                    <div>Logout</div>
+                                </ButtonElm>
+                            </Space>
+                        </Header>
 
-                    <Layout >
-                        <div style={contentStyle}>
-                            <Content className='h-fit'>
+                        <Layout
+                            className='mx-7 bg-transparent'
+                            style={{
+                                borderRadius: borderRadiusLG
+                            }}
+                        >
+                            <Content className='h-fit' >
                                 <Outlet />
                             </Content>
-                            <Footer style={footerStyle} >
-                                Ola Ticket 2024 © AusnepIT Solutions.
-                            </Footer>
-                        </div>
-                    </Layout>
+                        </Layout>
 
-
+                        <Footer className='text-center bg-transparent' >
+                            Ola Ticket 2024 © AusnepIT Solutions.
+                        </Footer>
+                    </div>
                 </Layout>
+
             </Layout>
         </>
     );
 };
 
 export default Sidebar;
+/**
+     style={{
+        background: colorBgContainer,
+        boxShadow: boxShadow,
+        borderRadius: borderRadiusLG
+    }}
+ */

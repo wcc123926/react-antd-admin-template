@@ -1,4 +1,4 @@
-import { Divider, Form, Image, Input, InputNumber, Space, Upload, theme } from 'antd';
+import { Divider, Form, Image, Input, InputNumber, Layout, Space, Upload, theme } from 'antd';
 import Title from 'antd/es/typography/Title';
 import React, { useEffect, useState } from 'react';
 import { UploadOutlined } from '@ant-design/icons';
@@ -11,8 +11,9 @@ const Profile = () => {
     const [form] = Form.useForm();
 
     const {
-        token: { colorBgContainer, colorText, colorBorder },
+        token: { colorBorder, colorBgContainer, colorText, borderRadiusLG, boxShadow },
     } = theme.useToken();
+
 
     const [isEditing, setIsEditing] = useState(false);
     const [imagePreview, setImagePreview] = useState('');
@@ -62,10 +63,10 @@ const Profile = () => {
             setImagePreview(URL.createObjectURL(file));
             const formData = new FormData();
             formData.append('image', file);
+            console.log("running 3 times")
             uploadMutate(formData)
         }
     };
-
 
 
     if (isLoading) {
@@ -79,12 +80,21 @@ const Profile = () => {
                 <OverlayLoading />
             }
 
-            <div className='py-12 px-2 md:px-7 md:py-12 pb-0 md:pb-0 mt-1 md:mt-6 mb-0'>
+            <Layout
+                className='xl:w-9/12 2xl:w-8/12 mx-auto'
+                style={{
+                    background: colorBgContainer,
+                    boxShadow: boxShadow,
+                    borderRadius: borderRadiusLG
+                }}
+            >
                 <div
-                    style={{ background: colorBgContainer }}
-                    className='p-4 pb-8 md:p-8 lg:p-12 space-y-4 md:w-[85%] m-auto rounded-md shadow-[0_0_10px_rgba(0,0,0,0.1)]'
+                    style={{
+                        background: colorBgContainer,
+                        borderRadius: borderRadiusLG
+                    }}
                 >
-                    <div className='flex justify-between items-center gap-4'>
+                    <div className='flex justify-between items-center gap-4 p-6'>
                         <Title level={3} style={{ color: colorText }} className="font-medium text-2xl">Profile</Title>
                         {!isEditing ? (
                             <ButtonElm onClick={handleEdit} >
@@ -96,7 +106,7 @@ const Profile = () => {
                             </ButtonElm>
                         ))}
                     </div>
-                    <Divider />
+                    <Divider style={{ margin: 0 }} />
 
                     <Form
                         form={form}
@@ -125,6 +135,7 @@ const Profile = () => {
                                         showUploadList={false}
                                         onChange={handleImageChange}
                                         disabled={!isEditing}
+                                        beforeUpload={() => false}
                                         accept="image/*"
                                         maxCount={1}
                                     >
@@ -139,7 +150,7 @@ const Profile = () => {
                             </div>
 
                             {/* Form Fields */}
-                            <div className='w-full space-y-4'>
+                            <div className='w-full space-y-4 p-6'>
                                 <Form.Item
                                     label="Name"
                                     name="name"
@@ -235,23 +246,9 @@ const Profile = () => {
                         </section>
                     </Form>
                 </div >
-            </div >
+            </Layout >
         </>
     );
 };
 
 export default Profile;
-
-/**
- {
-    "name": "Sarswati Shah",
-    "email": "shahsarswati111@gmail.com",
-    "user_id": 107,
-    "gender": "Female",
-    "phone": "9810688654",
-    "address": "Maitidevi, Kathmandu",
-    "password": "",
-    "password_confirmation": "",
-    "image": "https://olaticket.com.au/upload/users/1669177901.jpg"
-}
- */

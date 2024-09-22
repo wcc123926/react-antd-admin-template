@@ -18,7 +18,7 @@ export const useTicketCatDropApi = (trigger) => {
 /*************************************************************************************************** */
 
 const venueDropApi = async () => {
-    const url = `/`;
+    const url = `/manager/get-venues`;
     const response = await axiosInstance.get(url);
     return response.data;
 };
@@ -33,7 +33,7 @@ export const useVenueDropApi = (trigger) => {
 
 /*************************************************************************************************** */
 const eventCategoryApi = async () => {
-    const url = `/`;
+    const url = `/manager/get-category`;
     const response = await axiosInstance.get(url);
     return response.data;
 };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Input, Space, Table, theme } from 'antd';
+import { Button, Input, Layout, Space, Table, theme } from 'antd';
 import Title from 'antd/es/typography/Title';
 import AddTicket from './AddTicket';
 import { ButtonElm } from '../../components';
@@ -8,7 +8,7 @@ const { Search } = Input;
 
 const TicketsManage = () => {
     const {
-        token: { colorBgContainer, colorText, borderRadiusLG },
+        token: { colorBgContainer, colorText, borderRadiusLG, boxShadow },
     } = theme.useToken();
 
     // Sample data
@@ -96,52 +96,59 @@ const TicketsManage = () => {
 
     return (
         <>
-            <div className=' p-2 md:p-7 pb-0 md:pb-0 mt-1 md:mt-6 mb-0'>
+            <Space className='mb-5 flex justify-between items-center gap-3'>
+                <ButtonElm
+                    onClick={() => setOpenAdd(true)}
+                >Add Ticket
+                </ButtonElm>
 
-                <Title level={3} className="text-left" style={{ color: colorText }}>
-                    Tickets Management
-                </Title>
+            </Space>
 
-                <div className=' px-2 py-4 md:p-7' style={{ background: colorBgContainer, borderRadius: borderRadiusLG }}>
+            <Layout
+                style={{
+                    background: colorBgContainer,
+                    boxShadow: boxShadow,
+                    borderRadius: borderRadiusLG
+                }}
+            >
 
-                    <Space className='mb-5 flex justify-between items-center gap-3'>
-                        <ButtonElm
-                            onClick={() => setOpenAdd(true)}
-                        >Add Ticket
-                        </ButtonElm>
-                        <Search
-                            placeholder="Search tickets"
-                            onSearch={handleSearch}
-                            style={{ width: 300 }}
-                            allowClear
-                        />
-                    </Space>
+                <div className='flex justify-between items-center gap-3 p-6'>
+                    <Title level={4} className="text-left" style={{ color: colorText }}>
+                        Tickets Management
+                    </Title>
 
-                    <div>
-                        <Table
-                            columns={columns.map((val) => ({
-                                ...val,
-                                align: 'center',
-                            }))}
-                            size='small'
-                            virtual
-                            bordered
-                            scroll={{ x: 1000, y: "100%" }}
-                            dataSource={dataSource}
-                            rowKey="id"
-                            pagination={{
-                                total: dataSource.length,
-                                size: 'large',
-                                showSizeChanger: true,
-                                onChange: (page, pageSize) => {
-                                    setCurrentPage(page);
-                                    setPageSize(pageSize);
-                                },
-                            }}
-                        />
-                    </div>
+                    <Search
+                        placeholder="Search tickets"
+                        onSearch={handleSearch}
+                        style={{ width: 300 }}
+                        allowClear
+                    />
                 </div>
-            </div>
+
+
+                <div style={{ background: colorBgContainer, borderRadius: borderRadiusLG }}>
+                    <Table
+                        columns={columns.map((val) => ({
+                            ...val,
+                            align: 'center',
+                        }))}
+                        size='small'
+                        virtual
+                        scroll={{ x: 1000, y: 600 }}
+                        dataSource={dataSource}
+                        rowKey="id"
+                        pagination={{
+                            total: dataSource.length,
+                            size: 'large',
+                            showSizeChanger: true,
+                            onChange: (page, pageSize) => {
+                                setCurrentPage(page);
+                                setPageSize(pageSize);
+                            },
+                        }}
+                    />
+                </div>
+            </Layout>
 
             <AddTicket
                 openAdd={openAdd}
