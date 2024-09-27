@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Button, Input, Layout, Space, Table, theme } from 'antd';
-import Title from 'antd/es/typography/Title';
+import { Input, Layout, Space, Tag, theme, Typography } from 'antd';
 import AddTicket from './AddTicket';
-import { ButtonElm } from '../../components';
+import { ButtonElm, CustomTable } from '../../components';
+import { noData, upperFirst } from '../../utils/helpers';
 
+const { Text, Title } = Typography;
 const { Search } = Input;
 
 const TicketsManage = () => {
@@ -13,14 +14,34 @@ const TicketsManage = () => {
 
     // Sample data
     const testArr = Array.from({ length: 20 }, (_, index) => ({
-        id: index + 1,
-        event: `Concert ${String.fromCharCode(65 + (index % 26))}`,
-        type: 'Music',
-        kind: 'full package',
-        totalTickets: 100 + index * 10,
-        remainingTickets: 50 + index * 5,
-        bookedTickets: 50 - index * 2,
-        pricePerTicket: `$${50 + index}`,
+        id: index + index,
+        "total": 20 + index,
+
+        "price": index % 2 === 0 ? 10 + index : null,
+        "type": index % 2 === 0 ? "paid" : "free",
+
+        "web_show": "yes",
+        "kind_id": 10 + index,
+        "remaining": 30 - index,
+        "booked": 2000 + index,
+        "event_id": 198 + index,
+        "created_at": "2024-09-02T04:36:28.000000Z",
+        "updated_at": "2024-09-02T04:36:28.000000Z",
+        "is_printing": null,
+        "printing_ticket_number": null,
+        "printing_ticket_price": null,
+        "prefix": null,
+        "bg_image": null,
+        "paper_setup": null,
+        "kind_info": {
+            "id": 10 + index,
+            "title": "full package",
+            "status": "active",
+            "image": null,
+            "added_by": 1,
+            "created_at": "2022-08-18T18:56:48.000000Z",
+            "updated_at": "2022-08-18T18:56:48.000000Z"
+        }
     }));
 
     const [openAdd, setOpenAdd] = useState(false)
@@ -29,66 +50,75 @@ const TicketsManage = () => {
     const [pageSize, setPageSize] = useState(10);
     const [searchText, setSearchText] = useState('');
 
-    // Columns for the table with "N/A" fallback
     const columns = [
         {
             title: 'S.N',
             width: 100,
             dataIndex: 'id',
             sorter: (a, b) => a.id - b.id,
-            render: (text) => text || 'N/A',
+            render: (text) => (<div className='cell-center'>
+                <Text type='secondary'>#<Text>{text}</Text></Text>
+            </div>)
         },
         {
-            title: 'Event',
-            width: 250,
-            dataIndex: 'event',
-            render: (text) => text || 'N/A',
+            title: 'Price (AUD)',
+            width: 120,
+            dataIndex: 'price',
+            sorter: (a, b) => a.price - b.price,
+            render: (price, data) => (
+                <div className='cell-center'>
+                    {data.type === "free" ? (
+                        <Tag color='green'>{data.type && upperFirst(data.type)}</Tag>
+                    ) : (
+                        <Space direction='horizontal'>
+                            <Text strong>${price}</Text>
+                            <Text type='secondary'>per ticket</Text>
+                        </Space>
+                    )}
+                </div>
+            )
         },
         {
-            title: 'Type',
-            width: 100,
-            dataIndex: 'type',
-            render: (text) => text || 'N/A',
+            title: 'Ticket Availability',
+            width: 220,
+            render: (data) => (
+                <div className='cell-center'>
+                    <Space className='mr-auto ml-8 w-full text-start' direction='vertical'>
+                        <Space direction='horizontal'>
+                            <Text>Remaining:</Text>
+                            <Text>{data.remaining} <Text type='secondary'>tickets</Text></Text>
+                        </Space>
+                        <Space direction='horizontal'>
+                            <Text>Total Tickets:</Text>
+                            <Text>{data.total} <Text type='secondary'>tickets</Text></Text>
+                        </Space>
+                    </Space>
+                </div>
+            ),
         },
         {
-            title: 'Kind',
-            width: 100,
-            dataIndex: 'kind',
-            render: (text) => text || 'N/A',
+            title: 'Booked',
+            width: 120,
+            dataIndex: 'booked',
+            sorter: (a, b) => a.booked - b.booked,
+            render: (data) => (
+                <div className='cell-center'>
+                    {data ? (
+                        <Text >{data} <Text type='secondary'>tickets</Text></Text>
+                    ) : (
+                        noData(data)
+                    )}
+                </div>
+            ),
         },
         {
-            title: 'Total Tickets',
-            width: 200,
-            dataIndex: 'totalTickets',
-            sorter: (a, b) => a.totalTickets - b.totalTickets,
-            render: (text) => text || 'N/A',
-        },
-        {
-            title: 'Remaining Tickets',
-            width: 200,
-            dataIndex: 'remainingTickets',
-            sorter: (a, b) => a.remainingTickets - b.remainingTickets,
-            render: (text) => text || 'N/A',
-        },
-        {
-            title: 'Booked Tickets',
-            width: 200,
-            dataIndex: 'bookedTickets',
-            sorter: (a, b) => a.bookedTickets - b.bookedTickets,
-            render: (text) => text || 'N/A',
-        },
-        {
-            title: 'Price Per Ticket',
-            width: 200,
-            dataIndex: 'pricePerTicket',
-            render: (text) => text || 'N/A',
-        },
-        {
-            title: 'Action',
-            width: 150,
-            render: () => <Button type="link">Edit</Button>, // Example action button
+            title: 'Package',
+            // width: 100,
+            dataIndex: ['kind_info', 'title'],
+            render: (text) => <div className='cell-center'>{noData(text)}</div>,
         },
     ];
+
 
     const handleSearch = (value) => {
         setSearchText(value);
@@ -127,25 +157,11 @@ const TicketsManage = () => {
 
 
                 <div style={{ background: colorBgContainer, borderRadius: borderRadiusLG }}>
-                    <Table
-                        columns={columns.map((val) => ({
-                            ...val,
-                            align: 'center',
-                        }))}
-                        size='small'
-                        virtual
-                        scroll={{ x: 1000, y: 600 }}
+                    <CustomTable
+                        columns={columns}
                         dataSource={dataSource}
-                        rowKey="id"
-                        pagination={{
-                            total: dataSource.length,
-                            size: 'large',
-                            showSizeChanger: true,
-                            onChange: (page, pageSize) => {
-                                setCurrentPage(page);
-                                setPageSize(pageSize);
-                            },
-                        }}
+                        scroll={{ x: 5 * 150, y: 79 * 10 }}
+                        bordered
                     />
                 </div>
             </Layout>

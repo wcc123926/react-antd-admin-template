@@ -13,7 +13,7 @@ const buttonClasses = tv({
         },
     },
     defaultVariants: {
-        color: 'primary',
+        // color: 'primary',
     },
 });
 
@@ -34,10 +34,10 @@ const buttonClasses = tv({
  * @param {ButtonProps} props - The properties for the button component.
  * @returns {JSX.Element} The rendered button component.
  */
-export const ButtonElm = ({ variants, children, ...rest }) => {
+export const ButtonElm = ({ type = 'primary', variants, children, ...rest }) => {
     return (
         <Button
-            type='primary'
+            type={type}
             className={buttonClasses(variants)}
             {...rest}
         >

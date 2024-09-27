@@ -1,5 +1,6 @@
-import { message } from "antd";
+import { message, Typography } from "antd";
 import dayjs from "dayjs";
+const { Text } = Typography;
 
 
 export const scrollToTop = () => {
@@ -66,12 +67,12 @@ export const handleError = (error) => {
  */
 export const formatDate = (date) => {
     const formattedTime = dayjs(date).format('hh:mm A, DD MMM, YYYY');
-    return date ? formattedTime : "N/A";
+    return date ? formattedTime : noData();
 }
 
 export const displayDate = (date) => {
     const formattedTime = dayjs(date).format('DD-MM-YYYY h:mm a');
-    return date ? formattedTime : "N/A";
+    return date ? formattedTime : noData();
 }
 
 /**
@@ -103,4 +104,33 @@ export const convertCentsToAud = (cents) => {
     const validCents = parseInt(cents, 10);
     // Divide by 100 to convert to AUD and return as a number
     return validCents / 100;
+};
+
+export const noData = (str) => {
+    const data = str ? str : <Text type='secondary'>N/A</Text>
+    return data
+}
+
+export const highlightText = (text, searchVal) => {
+
+    const strText = text ? text.toString() : noData();
+    if (!strText || typeof strText !== 'string') return strText;
+
+    // Remove this to see all the text that can be highlighted.
+    if (!searchVal) return text;
+
+    const regex = new RegExp(`(${searchVal})`, 'gi');
+    const parts = strText?.split(regex);
+
+    return (
+        <>
+            {parts.map((part, index) =>
+                regex.test(part) ? (
+                    <Text key={index} mark>{part}</Text>
+                ) : (
+                    part
+                )
+            )}
+        </>
+    );
 };

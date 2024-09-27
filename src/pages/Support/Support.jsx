@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Button, Input, Layout, Space, Table, theme } from 'antd';
+import { Button, Input, Layout, Space, Table, theme, Typography } from 'antd';
 import Title from 'antd/es/typography/Title';
-import { ButtonElm } from '../../components';
+import { noData } from '../../utils/helpers';
 
+const { Text } = Typography;
 const { Search } = Input;
 
 const Support = () => {
@@ -28,50 +29,51 @@ const Support = () => {
     const [searchText, setSearchText] = useState('');
 
 
-    // Columns for the table with "N/A" fallback
     const columns = [
         {
             title: 'S.N',
             width: 100,
             dataIndex: 'id',
             sorter: (a, b) => a.id - b.id,
-            render: (text) => text || 'N/A',
+            render: (text) => (<div className='cell-center'>
+                <Text type='secondary'>#<Text>{text}</Text></Text>
+            </div>)
         },
         {
             title: 'Name',
             width: 250,
             dataIndex: 'name',
-            render: (text) => text || 'N/A',
+            render: (text) => noData(text),
         },
         {
             title: 'Email',
             width: 250,
             dataIndex: 'email',
-            render: (text) => text || 'N/A',
+            render: (text) => noData(text),
         },
         {
             title: 'Title',
             width: 250,
             dataIndex: 'title',
-            render: (text) => text || 'N/A',
+            render: (text) => noData(text),
         },
         {
             title: 'Message',
             width: 300,
             dataIndex: 'message',
-            render: (text) => text || 'N/A',
+            render: (text) => noData(text),
         },
         {
             title: 'Status',
             width: 150,
             dataIndex: 'status',
-            render: (text) => text || 'N/A',
+            render: (text) => noData(text),
         },
         {
             title: 'Reply',
             width: 150,
             dataIndex: 'reply',
-            render: (text) => text || 'N/A',
+            render: (text) => noData(text),
         },
         {
             title: 'Action',

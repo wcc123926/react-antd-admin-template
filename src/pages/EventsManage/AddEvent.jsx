@@ -1,63 +1,141 @@
-import React, { useState } from 'react';
-import { Drawer, Form, Space, Select, Row, Col, Input, Checkbox, DatePicker, InputNumber, Upload, Button, theme, Divider } from 'antd';
+import React, { useMemo, useState } from 'react';
+import { Drawer, Form, Space, Select, Row, Col, Input, Checkbox, DatePicker, InputNumber, Upload, Button, theme, Divider, Image, Typography, Progress } from 'antd';
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { ButtonElm } from '../../components';
 import dayjs from 'dayjs';
 import { useEventCategoryApi, useVenueDropApi } from '../../apis/dropdownApi';
-import { useAddEventApi } from '../../apis/eventManageApi';
+import { useAddEventApi, useGetEventApi } from '../../apis/eventManageApi';
 import "react-quill/dist/quill.snow.css";
 import Editor from '../../components/Editor';
 import AddVenue from './AddVenue';
+import { useArtistApi } from '../../apis/artistApi';
+import { EyeOutlined } from '@ant-design/icons';
+import AddAritst from '../ArtistsManage/AddAritst';
+import { useUploadArtist } from '../../apis/filesApi';
+import { useAddTicketApi } from '../../apis/ticketManageApi';
+import AddTicketsForEvent from './AddTicketsForEvent';
 
+const { Text } = Typography;
 
-const AddEvent = ({ openAdd, setOpenAdd }) => {
+const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
 
     const [form] = Form.useForm();
 
     const {
-        token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary, colorText },
+        token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary },
     } = theme.useToken();
 
     const [openVenueAdd, setOpenVenueAdd] = useState(false)
+    const [openArtistAdd, setOpenArtistAdd] = useState(false)
+    const [matchingArtists, setMatchingArtists] = useState([]);
 
+    const [openTicketAdd, setOpenTicketAdd] = useState(false)
+    const [ticketList, setTicketList] = useState([])
+
+    const ticketOptions = useMemo(() => ticketList?.map(({ label, value }) => {
+        const { kind, total, price } = label;
+        const labelText = [
+            kind,
+            `total: ${total}`,
+            price !== null ? `${price}$` : 'Free'
+        ].join(', ');
+
+        return { value, label: labelText };
+    }), [ticketList]);
+
+
+
+    /**Event Category******************************************************************* */
     const { data: eventCategoryDrop } = useEventCategoryApi(openAdd) || {};
     const eventCategoryOptions = eventCategoryDrop?.category?.map(val => ({
         label: val.title,
         value: val.id
     })) || [];
 
+
+    /**Venue******************************************************************* */
     const { data: venueDrop } = useVenueDropApi(openAdd) || {};
     const venueOptions = venueDrop?.venue?.map(val => ({
         label: val.venue,
         value: val.id
     })) || [];
 
-    const { mutate: addMutate, isPending } = useAddEventApi();
 
-    const normFile = (e) => {
-        if (Array.isArray(e)) {
-            return e;
-        }
-        return e?.fileList;
+    /**Artist******************************************************************* */
+    const { data } = useArtistApi(openAdd) || {};
+    const artistData = useMemo(() => (
+        data?.artists ? [...data.artists].reverse() : []
+    ), [data?.artists]);
+
+    const artistOptions = artistData?.map(val => ({
+        label: val.name,
+        value: val.id
+    })) || [];
+
+    /*************************************************************************** */
+
+    const { reset: resetTickets } = useAddTicketApi();
+    const { mutate: addMutate, isPending } = useAddEventApi();
+    const { mutate: uploadMutate, reset: uploadReset } = useUploadArtist();
+    const { refetch } = useGetEventApi({
+        status: searchKey
+    }) || {};
+
+    const [fileList, setFileList] = useState([]);
+
+    const handleUpload = ({ file, onSuccess, onError, onProgress }) => {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        uploadMutate(formData, {
+            onSuccess: (data) => {
+                onSuccess(data);
+                setFileList(data)
+            },
+        });
     };
 
     const onAddFinish = (values) => {
-        console.log(values)
-        // addMutate(values, {
-        //     onSuccess: () => {
-        //         form.resetFields();
-        //         setOpenAdd(false);
-        //     }
-        // });
+        const formattedValues = {
+            ...values,
+            start: values.start ? dayjs(values.start).format("YYYY-MM-DD HH:mm:ss") : null,
+            end: values.end ? dayjs(values.end).format("YYYY-MM-DD HH:mm:ss") : null,
+            image: fileList?.image
+        };
+
+        addMutate(formattedValues, {
+            onSuccess: () => {
+                refetch();
+                onClose();
+                setTicketList([]);
+            }
+        });
     };
+
 
     const onClose = () => {
         setOpenAdd(false);
+        fileReset();
+        resetTickets();
+        setMatchingArtists([]);
         form.resetFields();
     };
 
+    const fileReset = () => {
+        setFileList(null);
+        uploadReset();
+    }
+
+    const openTicketModal = () => {
+        setOpenTicketAdd(true)
+    }
+
     const openVenueModal = () => {
         setOpenVenueAdd(true)
+    }
+
+    const openArtistModal = () => {
+        setOpenArtistAdd(true)
     }
     /*Form onChange***************************************************** */
 
@@ -68,11 +146,15 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
 
     const onChangeVenue = (valId) => {
         const newStatus = venueDrop?.venue?.find(val => val.id === valId);
-        console.log(newStatus)
         form.setFieldsValue({
             ...newStatus,
             venue_id: newStatus.id
         });
+    }
+
+    const handleAritstView = (valId) => {
+        const matchingArtists = valId.map(id => artistData.find(artist => artist.id === id));
+        setMatchingArtists(matchingArtists);
     }
 
     return (
@@ -108,8 +190,21 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                 layout="vertical"
                 onFinish={onAddFinish}
                 initialValues={{
-                    category: null,
-                    status: null
+                    "cat_id": null,
+                    "subcat_id": null,
+                    "title": null,
+                    "is_featured": false,
+                    "is_popular": false,
+                    "detail": null,
+                    "ticket_ids": [],
+                    "start": null,
+                    "end": null,
+                    "image": null,
+                    "venue_id": null,
+                    "organizer": null,
+                    "email": null,
+                    "phone": null,
+                    "artist_ids": []
                 }}
             >
                 <div
@@ -126,7 +221,7 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                         <Col span={12}>
                             <Form.Item
                                 label="Category"
-                                name="category"
+                                name="cat_id"
                                 rules={[{ required: true, message: 'Please select an event category' }]}
                             >
                                 <Select
@@ -162,6 +257,22 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                             </Form.Item>
                         </Col>
 
+                        <div className='flex-grow flex justify-evenly gap-3 items-center'>
+                            <Form.Item
+                                className='m-0'
+                                name="is_featured"
+                                valuePropName="checked">
+                                <Checkbox>Featured</Checkbox>
+                            </Form.Item>
+                            <Form.Item
+                                className='m-0'
+                                name="is_popular"
+                                valuePropName="checked"
+                            >
+                                <Checkbox>Popular</Checkbox>
+                            </Form.Item>
+                        </div>
+
                     </Row>
 
                     <Row gutter={16}>
@@ -179,7 +290,7 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
-                                label="Start Date"
+                                label="Start Date & Time"
                                 name="start"
                                 rules={[
                                     { required: true, message: 'Please select the start date' },
@@ -197,16 +308,83 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                                     className="w-full"
                                 />
                             </Form.Item>
-
                         </Col>
-                        <div className='flex-grow flex justify-evenly gap-3 items-center'>
-                            <Form.Item className='m-0' name="featured" valuePropName="checked">
-                                <Checkbox>Featured</Checkbox>
+                        <Col span={12}>
+                            <Form.Item
+                                label="End Date & Time"
+                                name="end"
+                                rules={[
+                                    { required: true, message: 'Please select the end date' },
+                                    () => ({
+                                        validator(_, value) {
+                                            if (!value || value.isAfter(dayjs())) { return Promise.resolve(); }
+                                            return Promise.reject(new Error('End date must be in the future!'));
+                                        },
+                                    }),
+                                ]}
+                            >
+                                <DatePicker
+                                    showTime
+                                    format={"YYYY-MM-DD HH:mm:ss"}
+                                    className="w-full"
+                                />
                             </Form.Item>
-                            <Form.Item className='m-0' name="popular" valuePropName="checked">
-                                <Checkbox>Popular</Checkbox>
+                        </Col>
+                    </Row>
+
+
+                    <Row gutter={16}>
+                        <Col span={24}>
+                            <Form.Item
+                                label="Tickets"
+                                name="ticket_ids"
+                                rules={[{ required: true, message: 'Please choose tickets' }]}
+                            >
+                                <Select
+                                    placeholder="--Select any one--"
+                                    showSearch
+                                    options={ticketOptions}
+                                    mode='multiple'
+                                    filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                                    dropdownRender={(menu) => (
+                                        <>
+                                            {menu}
+                                            <Divider style={{ margin: '8px 0' }} />
+                                            <ButtonElm
+                                                type="text"
+                                                className='w-full'
+                                                icon={<PlusOutlined />}
+                                                onClick={openTicketModal}
+                                            >
+                                                Add Tickets
+                                            </ButtonElm>
+                                        </>
+                                    )}
+                                />
                             </Form.Item>
-                        </div>
+                        </Col>
+                    </Row>
+
+                    <Row>
+                        <Col span={24}>
+                            <Form.Item
+                                name="image"
+                                label="Upload"
+                                rules={[{ required: true, message: 'Please upload the event image' }]}
+                            >
+                                <Upload
+                                    name="image"
+                                    customRequest={handleUpload}
+                                    accept="image/*"
+                                    maxCount={1}
+                                    listType="picture"
+                                    onChange={fileReset}
+                                    progress={<Progress type="line" />}
+                                >
+                                    <Button icon={<UploadOutlined />}>Click to upload</Button>
+                                </Upload>
+                            </Form.Item>
+                        </Col>
                     </Row>
                 </div>
 
@@ -352,7 +530,7 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                         <Col span={12}>
                             <Form.Item
                                 label="Organizer Email Address"
-                                name="organizer_email"
+                                name="email"
                                 rules={[{ required: true, message: 'Please enter the organizer email' }, { type: 'email', message: 'Please enter a valid email' }]}
                             >
                                 <Input placeholder="Enter organizer email..." />
@@ -364,37 +542,102 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
                         <Col span={12}>
                             <Form.Item
                                 label="Organizer Contact"
-                                name="organizer_contact"
+                                name="phone"
                                 rules={[{ required: true, message: 'Please enter the organizer contact number' }]}
                             >
                                 <InputNumber className="w-full" placeholder="Enter contact number..." />
                             </Form.Item>
                         </Col>
-                        <Col span={12}>
+
+                    </Row>
+                </div>
+
+
+                <div
+                    style={{ backgroundColor: colorBgContainerSecondary, borderColor: colorBorderSecondary }}
+                    className="flex flex-col gap-3 p-4 pt-8 pb-0 my-8 relative border rounded-lg"
+                >
+                    <span
+                        style={{ backgroundColor: colorBgContainer, borderColor: colorBorderSecondary }}
+                        className="absolute top-0 -translate-y-1/2 px-2 py-1 border rounded">
+                        Artist Details
+                    </span>
+
+                    <Row gutter={16}>
+                        <Col span={24}>
                             <Form.Item
-                                name="upload"
-                                label="Upload"
-                                valuePropName="fileList"
-                                getValueFromEvent={normFile}
+                                label="Artist"
+                                name="artist_ids"
+                                rules={[{ required: true, message: 'Please choose an artist' }]}
                             >
-                                <Upload
-                                    name="image_url"
-                                    action="/upload.do"
-                                    accept="image/"
-                                    maxCount={1}
-                                    listType="picture"
-                                >
-                                    <Button icon={<UploadOutlined />}>Click to upload</Button>
-                                </Upload>
+                                <Select
+                                    placeholder="--Select any one--"
+                                    options={artistOptions}
+                                    onChange={handleAritstView}
+                                    showSearch
+                                    mode='multiple'
+                                    filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                                    dropdownRender={(menu) => (
+                                        <>
+                                            {menu}
+                                            <Divider style={{ margin: '8px 0' }} />
+                                            <ButtonElm
+                                                type="text"
+                                                className='w-full'
+                                                icon={<PlusOutlined />}
+                                                onClick={openArtistModal}
+                                            >
+                                                Add Artist
+                                            </ButtonElm>
+                                        </>
+                                    )}
+                                />
                             </Form.Item>
                         </Col>
                     </Row>
+
+                    {matchingArtists?.length ?
+                        <div className='pb-2 text-center grid gap-3 grid-cols-[repeat(auto-fill,minmax(56px,1fr))] '>
+                            {matchingArtists?.map((val) => (
+                                <Space direction='vertical' key={val.id}>
+                                    <div className='ml-2 w-14 flex-shrink-0'>
+                                        <Image
+                                            visible={false}
+                                            src={val?.image_url}
+                                            alt='Artist'
+                                            className='w-full aspect-square rounded-full object-cover object-top'
+                                            preview={{
+                                                mask: <EyeOutlined />
+                                            }}
+                                        />
+                                    </div>
+
+                                    <Text type='secondary' ellipsis>{val.name}</Text>
+                                </Space>
+                            ))}
+                        </div>
+                        : null
+                    }
                 </div>
             </Form>
+
+            <AddTicketsForEvent
+                openAdd={openTicketAdd}
+                setOpenAdd={setOpenTicketAdd}
+                fromEvent={true}
+                ticketList={ticketList}
+                setTicketList={setTicketList}
+                formEvent={form}
+            />
 
             <AddVenue
                 openVenueAdd={openVenueAdd}
                 setOpenVenueAdd={setOpenVenueAdd}
+            />
+
+            <AddAritst
+                openAdd={openArtistAdd}
+                setOpenAdd={setOpenArtistAdd}
             />
 
         </Drawer>
@@ -402,50 +645,3 @@ const AddEvent = ({ openAdd, setOpenAdd }) => {
 };
 
 export default AddEvent;
-/**
- * 
- * body:
-    {
-        "title": "new events",
-        "detail": "aldkfabsldkf dfasdofhasoie",
-        "start": "2024-10-11 04:39:00",
-        "is_featured": 1,
-        "is_popular": 1,
-        "organizer": "rahul",
-        "email": "rahul@gmicl.com",
-        "phone": "9841526352",
-        "image": "{{image_file}}",
-        "cat_id": {{category_id}},
-        "subcat_id":1,
-        "artist_ids": [{{artist_id}}],
-        "ticket_ids": [{{ticket_id}}],
-        "venue_id": {{venue_id}}
-    }
-
- venue res:
-    {
-        "id": 162,
-        "venue": "Auburn park",
-        "address": "Macquarie Road, Auburn NSW, Australia",
-        "capacity": "100",
-        "contact_name": "Rabina",
-        "contact_phone": "1234567890",
-        "contact_email": "Rabinasabinanco@gmail.com",
-        "contact_website": "https:\/\/www.sabinanco.com",
-        "status": "active",
-        "event_id": null,
-        "added_by": null,
-        "created_at": "2023-02-19T15:41:36.000000Z",
-        "updated_at": "2023-02-19T15:41:36.000000Z"
-    },
-
- */
-
-
-/**
- * 
- * ***********************************
- *  we create a venue add inside the event add
- *  make only venue drop required and disable other venue fields
- *      auto fill them when a venue is selected
- */

@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "./baseConfig";
-import { handleError } from "../utils/helpers";
+import { handleError, showMessage } from "../utils/helpers";
 
 
 const addArtistApi = async (formData) => {
@@ -18,6 +18,7 @@ export const useAddArtistApi = () => {
     return useMutation({
         mutationFn: addArtistApi,
         onSuccess: () => {
+            showMessage('success', "Artist added successfully!");
         },
         onError: (err) => {
             handleError(err);

@@ -26,15 +26,15 @@ const AddAritst = ({ openAdd, setOpenAdd }) => {
 
         addMutate(formData, {
             onSuccess: () => {
-                form.resetFields();
+                onClose();
                 refetch();
-                setOpenAdd(false);
             }
         })
     };
 
     const onClose = () => {
         setOpenAdd(false);
+        form.resetFields();
     };
 
     return (

@@ -1,6 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "./baseConfig";
-import { handleError } from "../utils/helpers";
+import { handleError, showMessage } from "../utils/helpers";
 
 
 const addEventApi = async (body) => {
@@ -13,7 +13,8 @@ export const useAddEventApi = () => {
 
     return useMutation({
         mutationFn: addEventApi,
-        onSuccess: (data) => {
+        onSuccess: () => {
+            showMessage('success', "Venue added successfully!");
         },
         onError: (err) => {
             handleError(err);
@@ -33,7 +34,7 @@ export const useAddVenueApi = () => {
     return useMutation({
         mutationFn: addVenueApi,
         onSuccess: (data) => {
-            console.log(data)
+            showMessage('success', "Venue added successfully!");
         },
         onError: (err) => {
             handleError(err);
@@ -41,3 +42,24 @@ export const useAddVenueApi = () => {
     });
 };
 /*********************************************** ***********************************************/
+/**
+ *
+ * @typedef {Object} Params
+ * @property {'completed'|'pending'|'ongoing'} status - The status of the event, either 'completed' or 'pending'.
+ * 
+ * @param {Params} params - The parameters for the API call.
+ * @returns {Promise<Object>} The response data from the API.
+ */
+const getEventApi = async (params) => {
+    const url = `/manager/history`;
+    const response = await axiosInstance.get(url, { params });
+    return response.data?.data;
+};
+
+export const useGetEventApi = (params) => {
+    return useQuery({
+        queryFn: () => getEventApi(params),
+        queryKey: ["getEventApi", params],
+        enabled: !!params.status
+    })
+};

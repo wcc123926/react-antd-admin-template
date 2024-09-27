@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { axiosInstance } from "./baseConfig";
-import { handleError } from "../utils/helpers";
+import { handleError, showMessage } from "../utils/helpers";
 
 const addTicketApi = async (body) => {
     const url = `/manager/add-ticket`;
@@ -15,8 +15,10 @@ export const useAddTicketApi = () => {
     return useMutation({
         mutationFn: addTicketApi,
         onSuccess: (data) => {
+            showMessage('success', data.message);
         },
         onError: (err) => {
+            console.log("ran error")
             handleError(err);
         }
     });

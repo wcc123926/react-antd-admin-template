@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Divider, Layout, Menu, Space, theme } from 'antd';
+import { Button, Divider, Drawer, Layout, Menu, Space, Switch, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ButtonElm, OverlayLoading } from '../components';
@@ -7,10 +7,12 @@ import { scrollToTop } from '../utils/helpers';
 import { useLogOut } from '../apis/authApi';
 import { themeData } from '../redux/storage/action';
 import { logoImg, logoMini } from '../assets';
-
+import { IoSettingsOutline } from "react-icons/io5";
 import {
     MenuFoldOutlined,
     MenuUnfoldOutlined,
+    MoonFilled,
+    SunFilled
 } from '@ant-design/icons';
 import { IoHomeSharp } from "react-icons/io5";
 import { FaTicketSimple } from "react-icons/fa6";
@@ -20,7 +22,7 @@ import { FaBell } from "react-icons/fa";
 import { GoPersonFill } from "react-icons/go";
 import { BiSupport } from "react-icons/bi";
 import { FiLogOut } from "react-icons/fi";
-
+import Title from 'antd/es/typography/Title';
 
 
 const { Header, Content, Footer, Sider } = Layout;
@@ -52,7 +54,6 @@ const items = [
 const Sidebar = () => {
 
     const navigate = useNavigate();
-    const dispatch = useDispatch();
     const location = useLocation();
 
     const {
@@ -67,13 +68,22 @@ const Sidebar = () => {
 
     const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
 
-    const { mutate: logOutMutate, isPending } = useLogOut();
+    const { isPending } = useLogOut();
 
     const [selectedKey, setSelectedKey] = useState(
         () => sessionStorage.getItem('selectedMenuKey') || location.pathname
     );
+    const [navStick, setNavStick] = useState(() => {
+        const savedNavStick = localStorage.getItem('navStick');
+        return savedNavStick === "true" ? true : false;
+    });
 
     const [collapsed, setCollapsed] = useState(false);
+    const [open, setOpen] = useState(false)
+
+    const handleOpenDrawer = () => {
+        setOpen(true)
+    }
 
     const handleMenuClick = ({ key }) => {
         setSelectedKey(key);
@@ -81,16 +91,6 @@ const Sidebar = () => {
         navigate(key);
         scrollToTop();
     };
-
-    const handleLogout = () => {
-        logOutMutate()
-    }
-
-    const handleTheme = () => {
-        if (lightTheme) { dispatch(themeData(false)) }
-        else (dispatch(themeData(true)))
-    }
-
 
     const siderStyle = {
         overflow: 'auto',
@@ -146,7 +146,7 @@ const Sidebar = () => {
                 <Layout style={layoutStyle}>
                     <div>
                         <Header
-                            className='sticky z-20 top-3 mx-7 mb-10 mt-3 pl-0 flex justify-between items-center'
+                            className={`${navStick ? "sticky top-3" : ""} z-20 mx-7 mb-10 mt-3 pl-0 pr-4 flex justify-between items-center`}
                             style={{
                                 background: colorBgContainer,
                                 boxShadow: boxShadow,
@@ -163,26 +163,16 @@ const Sidebar = () => {
                                     height: 64,
                                 }}
                             />
-                            <Space align="center">
-                                <ButtonElm
-                                    type={"default"}
-                                    onClick={handleTheme}
-                                >Theme
-                                </ButtonElm>
-
-                                <ButtonElm
-                                    type={"default"}
-                                    onClick={handleLogout}
-                                    variants={{ color: "none", flexCenter: true }}
-                                >
-                                    <FiLogOut />
-                                    <div>Logout</div>
-                                </ButtonElm>
-                            </Space>
+                            <ButtonElm
+                                type={"text"}
+                                variants={{ color: "none", class: "p-1" }}
+                                onClick={handleOpenDrawer}
+                            ><IoSettingsOutline size={20} />
+                            </ButtonElm>
                         </Header>
 
                         <Layout
-                            className='mx-7 bg-transparent'
+                            className='mx-7 bg-transparent hover:bgno'
                             style={{
                                 borderRadius: borderRadiusLG
                             }}
@@ -199,15 +189,86 @@ const Sidebar = () => {
                 </Layout>
 
             </Layout>
+
+            <SettingDrawer
+                open={open}
+                setOpen={setOpen}
+                navStick={navStick}
+                setNavStick={setNavStick}
+            />
         </>
     );
 };
 
 export default Sidebar;
-/**
-     style={{
-        background: colorBgContainer,
-        boxShadow: boxShadow,
-        borderRadius: borderRadiusLG
-    }}
- */
+
+
+const SettingDrawer = ({
+    open,
+    setOpen,
+    navStick,
+    setNavStick
+}) => {
+
+    const dispatch = useDispatch();
+    const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
+
+    const { mutate: logOutMutate } = useLogOut();
+
+    const onClose = () => {
+        setOpen(false);
+    };
+
+    const handleTheme = (checked) => {
+        dispatch(themeData(!checked));
+    }
+
+    const handleNav = (checked) => {
+        setNavStick(checked);
+        localStorage.setItem('navStick', checked ? "true" : "false");
+    };
+
+    const handleLogout = () => {
+        logOutMutate();
+    }
+
+    return (
+        <Drawer
+            title={<Title level={4} style={{ margin: 0 }}>Configure</Title>}
+            placement="right"
+            size={"default"}
+            onClose={onClose}
+            open={open}
+            footer={null}
+        >
+            <Space direction="vertical">
+                <Space direction='vertical'>
+                    <div className='font-medium text-lg'>Dark Theme</div>
+                    <Switch
+                        onChange={handleTheme}
+                        checked={!lightTheme}
+                    // checkedChildren={<MoonFilled className='text-base' />}
+                    // unCheckedChildren={<SunFilled className='text-base' />}
+                    />
+                </Space>
+
+                <Space direction='vertical'>
+                    <div className='font-medium text-lg'>Navbar Fixed</div>
+                    <Switch
+                        onChange={handleNav}
+                        checked={navStick}
+                    />
+                </Space>
+
+                <ButtonElm
+                    type={"default"}
+                    onClick={handleLogout}
+                    variants={{ color: "none", flexCenter: true }}
+                >
+                    <FiLogOut />
+                    <div>Logout</div>
+                </ButtonElm>
+            </Space>
+        </Drawer>
+    );
+};

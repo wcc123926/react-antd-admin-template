@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Button, Image, Input, Layout, Space, Table, Tag, theme } from 'antd';
+import { Button, Image, Input, Layout, Space, Table, Tag, theme, Typography } from 'antd';
 import Title from 'antd/es/typography/Title';
-import { ButtonElm } from '../../components';
+import { ButtonElm, CustomTable } from '../../components';
 import AddAritst from './AddAritst';
 import { EyeOutlined } from '@ant-design/icons';
 import { useArtistApi } from '../../apis/artistApi';
 
+const { Text } = Typography;
 const { Search } = Input;
 
 
@@ -23,7 +24,7 @@ const ArtistsManage = () => {
         }
     } = theme.useToken();
 
-    const { data } = useArtistApi(true) || {};
+    const { data, isPending } = useArtistApi(true) || {};
 
     const artistData = useMemo(() => (
         data?.artists ? [...data.artists].reverse() : []
@@ -31,6 +32,7 @@ const ArtistsManage = () => {
 
     const displayData = useMemo(() => {
         return artistData?.filter((data) => {
+            const formattedId = data?.id?.toString() || '';
             const formattedName = data?.name?.toLowerCase() || '';
             const formattedDetail = data?.detail?.toLowerCase() || '';
             const formattedStatus = data?.status?.toLowerCase() || '';
@@ -38,6 +40,7 @@ const ArtistsManage = () => {
 
             // Check if searchVal matches any of name, detail, or status
             return (
+                formattedId.includes(searchValue) ||
                 formattedName.includes(searchValue) ||
                 formattedDetail.includes(searchValue) ||
                 formattedStatus.includes(searchValue)
@@ -51,7 +54,6 @@ const ArtistsManage = () => {
         { text: 'Inactive', value: 'inactive' }
     ];
 
-    // Columns for the table with "N/A" fallback
     const columns = [
         {
             title: 'S.N',
@@ -59,7 +61,9 @@ const ArtistsManage = () => {
             width: 100,
             dataIndex: 'id',
             sorter: (a, b) => a.id - b.id,
-            render: (data) => <div className='cell-center'>{data || "N/A"}</div>
+            render: (text) => (<div className='cell-center'>
+                <Text type='secondary'>#<Text>{text}</Text></Text>
+            </div>)
         },
         {
             title: 'Artist',
@@ -155,18 +159,28 @@ const ArtistsManage = () => {
                     <Search
                         placeholder="Search by name, or detail"
                         onChange={handleSearch}
+                        onSearch={(val) => setSearchVal(val)}
                         style={{ width: 300 }}
                         allowClear
                     />
                 </div>
 
                 <div>
-                    {/* <CustomTable
+                    <CustomTable
                         columns={columns}
+                        loading={isPending}
                         dataSource={displayData}
-                        scroll={{ x: 1000, y: 1570 }}
-                    /> */}
-                    <Table
+                        scroll={{ x: 1000, y: 79 * 10 }}
+                        expandable={{
+                            columnWidth: 30,
+                            expandedRowRender: (record) => (
+                                <div className='cell-center' >
+                                    <div className='text-center w-full' dangerouslySetInnerHTML={{ __html: record.detail }} />
+                                </div>
+                            ),
+                        }}
+                    />
+                    {/* <Table
                         columns={columns}
                         size="small"
                         virtual
@@ -185,7 +199,7 @@ const ArtistsManage = () => {
                                 </div>
                             ),
                         }}
-                    />
+                    /> */}
                 </div>
             </Layout>
 
