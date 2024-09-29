@@ -124,7 +124,7 @@ const EventsManage = () => {
                             <Image
                                 visible={false}
                                 src={data?.image_url}
-                                alt='Artist'
+                                alt='Event'
                                 className='w-full aspect-square rounded object-cover object-top'
                                 preview={{ mask: <EyeOutlined /> }}
                             />

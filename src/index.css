@@ -21,6 +21,10 @@ body {
   @apply flex justify-center items-center w-full h-full
 }
 
+.full-height {
+  height: calc(100vh - 65px);
+}
+
 .ant-table-row-expand-icon {
   position: absolute !important;
   top: 50% !important;

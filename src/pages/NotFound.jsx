@@ -1,9 +1,32 @@
-import React from 'react'
+import React from 'react';
+import { Empty, Space } from 'antd';
+import { useNavigate } from 'react-router-dom';
+import { ButtonElm } from '../components';
 
 const NotFound = () => {
-    return (
-        <div>404 NotFound</div>
-    )
-}
+    const navigate = useNavigate();
 
-export default NotFound
+    const goHome = () => {
+        navigate('/');
+    };
+
+    return (
+        <div className="flex-grow w-full flex flex-col justify-center items-center gap-3 h-full">
+            <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description={
+                    <span>
+                        404 - Page Not Found
+                    </span>
+                }
+            />
+            <div>
+                <ButtonElm type="primary" onClick={goHome} className="mt-4">
+                    Go to Home
+                </ButtonElm>
+            </div>
+        </div>
+    );
+};
+
+export default NotFound;

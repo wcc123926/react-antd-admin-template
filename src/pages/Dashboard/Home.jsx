@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { theme, Typography } from 'antd';
+import { Layout, theme, Typography } from 'antd';
 
 const { Text } = Typography;
 
@@ -12,13 +12,17 @@ const Home = () => {
             colorText,
             colorBgContainerSecondary,
             borderRadius,
+            boxShadow,
+            borderRadiusLG,
+            paddingLG
         },
     } = theme.useToken();
 
     const option = {
         title: {
-            text: 'User Visit Sources',
-            subtext: 'Fictional Data',
+            text: null,
+            // text: 'User Visit Sources',
+            subtext: 'Events Category Distribution',
             x: 'center',
             textStyle: {
                 color: colorText, // ECharts internal text color
@@ -54,7 +58,7 @@ const Home = () => {
                     { value: 310, name: 'Email Marketing' },
                     { value: 234, name: 'Affiliate Ads' },
                     { value: 135, name: 'Video Ads' },
-                    { value: 1548, name: 'Search Engines' }
+                    { value: 420, name: 'Search Engines' }
                 ],
                 itemStyle: {
                     borderRadius: borderRadius, // Pie slices border radius
@@ -63,8 +67,8 @@ const Home = () => {
                 },
                 label: {
                     color: colorText, // Adjust label color based on Ant Design token
-                    textBorderWidth: 0, // Remove text border to avoid glow effect
-                    textShadowBlur: 0,  // Remove any text shadow
+                    // textBorderWidth: 0, // Remove text border to avoid glow effect
+                    // textShadowBlur: 0,  // Remove any text shadow
                 },
                 emphasis: {
                     label: {
@@ -83,7 +87,7 @@ const Home = () => {
     const [count, setCount] = useState(0);
 
     const onChartReady = (echarts) => {
-        console.log('echarts is ready', echarts);
+        // console.log('echarts is ready', echarts);
     };
 
     const onChartClick = (param, echarts) => {
@@ -96,21 +100,46 @@ const Home = () => {
     };
 
     return (
-        <>
-            <ReactECharts
-                option={option}
+        <div className='bg-transparent mt-3 grid grid-cols-2 gap-5'>
+            <Layout className='p-2'
                 style={{
-                    height: 400,
+                    background: colorBgContainer,
+                    boxShadow: boxShadow,
+                    borderRadius: borderRadiusLG,
+                    padding: paddingLG
                 }}
-                onChartReady={onChartReady}
-            // onEvents={{
-            //     'click': onChartClick,
-            //     'legendselectchanged': onChartLegendselectchanged
-            // }}
-            />
-            <div>Click Count: {count}</div>
-        </>
+            >
+                <ReactECharts
+                    option={option}
+                    style={{
+                        height: 400,
+                    }}
+                    onChartReady={onChartReady}
+                />
+            </Layout>
+            <Layout className='p-2'
+                style={{
+                    background: colorBgContainer,
+                    boxShadow: boxShadow,
+                    borderRadius: borderRadiusLG,
+                }}
+            >
+                <ReactECharts
+                    option={option}
+                    style={{
+                        height: 400,
+                    }}
+                    onChartReady={onChartReady}
+                />
+            </Layout>
+        </div>
     );
 };
 
 export default Home;
+/**
+    // onEvents={{
+    //     'click': onChartClick,
+    //     'legendselectchanged': onChartLegendselectchanged
+    // }}
+ */

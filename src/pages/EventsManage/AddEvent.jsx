@@ -369,7 +369,7 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                         <Col span={24}>
                             <Form.Item
                                 name="image"
-                                label="Upload"
+                                label="Upload Event Cover Image"
                                 rules={[{ required: true, message: 'Please upload the event image' }]}
                             >
                                 <Upload

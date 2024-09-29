@@ -3,9 +3,10 @@ import Sidebar from './layout/Sidebar'
 import { Route, Routes } from 'react-router-dom'
 import { ArtistsManage, EventsManage, Home, Login, NotFound, Profile, Settings, Support } from './pages'
 import RequireAuth from './layout/RequireAuth'
-import { Affix, ConfigProvider, theme } from 'antd';
+import { ConfigProvider, theme } from 'antd';
 import TicketsManage from './pages/TicketsManage/TicketsManage'
 import { useSelector } from 'react-redux'
+import BreadCrumbElm from './layout/BreadCrumbElm'
 
 const App = () => {
 
@@ -13,7 +14,7 @@ const App = () => {
   const newTheme = lightTheme ? theme.defaultAlgorithm : theme.darkAlgorithm;
 
   const {
-    token: { colorText, boxShadow, colorBgLayout, colorBgContainer, contentBg },
+    token: { colorText, boxShadow, colorBgLayout, colorBgContainer }
   } = theme.useToken();
 
 
@@ -40,15 +41,19 @@ const App = () => {
 
             <Route element={<RequireAuth />}>
               <Route element={<Sidebar />}>
+
                 <Route path='/' element={<Home />} />
-                <Route path='/events-management' element={<EventsManage />} />
-                <Route path='/tickets-management' element={<TicketsManage />} />
-                <Route path='/mass-notification/options' element={<Home />} />
-                <Route path='/support' element={<Support />} />
-                <Route path='/settings' element={<Settings />} />
-                <Route path='/settings/profile' element={<Profile />} />
-                <Route path='/artists-management' element={<ArtistsManage />} />
-                <Route path='*' element={<NotFound />} />
+
+                <Route element={<BreadCrumbElm />}>
+                  <Route path='/events-management' element={<EventsManage />} />
+                  <Route path='/tickets-management' element={<TicketsManage />} />
+                  <Route path='/mass-notification/options' element={<NotFound />} />
+                  <Route path='/support' element={<Support />} />
+                  <Route path='/settings' element={<Settings />} />
+                  <Route path='/settings/profile' element={<Profile />} />
+                  <Route path='/artists-management' element={<ArtistsManage />} />
+                  <Route path='*' element={<NotFound />} />
+                </Route>
               </Route>
             </Route>
 

@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Divider, Drawer, Layout, Menu, Space, Switch, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ButtonElm, OverlayLoading } from '../components';
-import { scrollToTop } from '../utils/helpers';
 import { useLogOut } from '../apis/authApi';
 import { themeData } from '../redux/storage/action';
 import { logoImg, logoMini } from '../assets';
@@ -11,8 +10,6 @@ import { IoSettingsOutline } from "react-icons/io5";
 import {
     MenuFoldOutlined,
     MenuUnfoldOutlined,
-    MoonFilled,
-    SunFilled
 } from '@ant-design/icons';
 import { IoHomeSharp } from "react-icons/io5";
 import { FaTicketSimple } from "react-icons/fa6";
@@ -73,6 +70,12 @@ const Sidebar = () => {
     const [selectedKey, setSelectedKey] = useState(
         () => sessionStorage.getItem('selectedMenuKey') || location.pathname
     );
+
+    useEffect(() => {
+        setSelectedKey(location.pathname);
+    }, [location.pathname]);
+
+
     const [navStick, setNavStick] = useState(() => {
         const savedNavStick = localStorage.getItem('navStick');
         return savedNavStick === "true" ? true : false;
@@ -89,7 +92,6 @@ const Sidebar = () => {
         setSelectedKey(key);
         sessionStorage.setItem('selectedMenuKey', key);
         navigate(key);
-        scrollToTop();
     };
 
     const siderStyle = {
@@ -121,7 +123,7 @@ const Sidebar = () => {
                     trigger={null}
                     theme={lightTheme ? "light" : "dark"}
                 >
-                    <div className="px-4 h-[10%] w-full text-center relative">
+                    <div className="px-4 h-16 w-full text-center relative">
                         <img
                             src={logoMini}
                             className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
@@ -133,20 +135,20 @@ const Sidebar = () => {
                             alt="Ola Ticket"
                         />
                     </div>
-                    <Divider style={{ margin: 0, height: "1%" }} />
+                    <Divider style={{ margin: 0, }} />
                     <Menu
                         theme={lightTheme ? "light" : "dark"}
                         selectedKeys={[selectedKey]}
                         mode="inline"
                         items={items}
                         onClick={handleMenuClick}
-                        className='h-[89%]'
+                        className='full-height'
                     />
                 </Sider>
                 <Layout style={layoutStyle}>
                     <div>
                         <Header
-                            className={`${navStick ? "sticky top-3" : ""} z-20 mx-7 mb-10 mt-3 pl-0 pr-4 flex justify-between items-center`}
+                            className={`${navStick ? "sticky top-3" : ""} z-20 mx-7 mb-3 mt-3 pl-0 pr-4 flex justify-between items-center`}
                             style={{
                                 background: colorBgContainer,
                                 boxShadow: boxShadow,
@@ -239,9 +241,20 @@ const SettingDrawer = ({
             size={"default"}
             onClose={onClose}
             open={open}
-            footer={null}
+            footer={
+                <div className='flex justify-end items-center'>
+                    <ButtonElm
+                        type={"default"}
+                        onClick={handleLogout}
+                        variants={{ color: "none", flexCenter: true }}
+                    >
+                        <FiLogOut />
+                        <div>Logout</div>
+                    </ButtonElm>
+                </div>
+            }
         >
-            <Space direction="vertical">
+            <div className='grid grid-cols-2 gap-2'>
                 <Space direction='vertical'>
                     <div className='font-medium text-lg'>Dark Theme</div>
                     <Switch
@@ -259,16 +272,13 @@ const SettingDrawer = ({
                         checked={navStick}
                     />
                 </Space>
+            </div>
 
-                <ButtonElm
-                    type={"default"}
-                    onClick={handleLogout}
-                    variants={{ color: "none", flexCenter: true }}
-                >
-                    <FiLogOut />
-                    <div>Logout</div>
-                </ButtonElm>
-            </Space>
+
         </Drawer>
     );
 };
+/**
+ * 
+ antd TOUR, re-charts CHARTS
+ */
