@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ButtonElm, OverlayLoading } from '../components';
 import { useLogOut } from '../apis/authApi';
-import { themeData } from '../redux/storage/action';
+import { menuCollapse, themeData } from '../redux/storage/action';
 import { logoImg, logoMini } from '../assets';
 import { IoSettingsOutline } from "react-icons/io5";
 import {
@@ -52,6 +52,7 @@ const Sidebar = () => {
 
     const navigate = useNavigate();
     const location = useLocation();
+    const dispatch = useDispatch();
 
     const {
         token: {
@@ -81,7 +82,8 @@ const Sidebar = () => {
         return savedNavStick === "true" ? true : false;
     });
 
-    const [collapsed, setCollapsed] = useState(false);
+    const collapsed = useSelector((state) => state.storageReducer.collapse);
+    // const [collapsed, setCollapsed] = useState(false);
     const [open, setOpen] = useState(false)
 
     const handleOpenDrawer = () => {
@@ -119,7 +121,6 @@ const Sidebar = () => {
                     style={siderStyle}
                     collapsible
                     collapsed={collapsed}
-                    onCollapse={setCollapsed}
                     trigger={null}
                     theme={lightTheme ? "light" : "dark"}
                 >
@@ -158,7 +159,7 @@ const Sidebar = () => {
                             <Button
                                 type="text"
                                 icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                                onClick={() => setCollapsed(!collapsed)}
+                                onClick={() => dispatch(menuCollapse(!collapsed))}
                                 style={{
                                     fontSize: '16px',
                                     width: 64,

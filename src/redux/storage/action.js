@@ -12,3 +12,8 @@ export const themeData = (data) => ({
     payload: data
 })
 
+export const menuCollapse = (bool) => ({
+    type: 'STORE_MENU_COLLAPSE',
+    payload: bool
+})
+

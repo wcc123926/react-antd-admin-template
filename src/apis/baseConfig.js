@@ -34,7 +34,6 @@ const handleUnauthorizedError = async (error) => {
         message.info("Your session has expired. Please log in again to continue.")
         setTimeout(() => {
             Cookies.remove("access_token_manager")
-            Cookies.remove("tchrId")
             // the browser back button now takes you to assigned location
             window.location.assign('/login');
             window.location.replace('/login');

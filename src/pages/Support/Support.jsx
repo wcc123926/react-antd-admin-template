@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Button, Input, Layout, Space, Table, theme, Typography } from 'antd';
+import { Button, Input, Layout, theme, Typography } from 'antd';
 import Title from 'antd/es/typography/Title';
 import { noData } from '../../utils/helpers';
+import { CustomTable } from '../../components';
 
 const { Text } = Typography;
 const { Search } = Input;
@@ -23,11 +24,8 @@ const Support = () => {
     }));
 
 
-    const [dataSource, setDataSource] = useState(testArr);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
-    const [searchText, setSearchText] = useState('');
-
+    const [searchVal, setSearchVal] = useState("")
+    console.log(searchVal)
 
     const columns = [
         {
@@ -84,7 +82,7 @@ const Support = () => {
 
 
     const handleSearch = (value) => {
-        setSearchText(value);
+        setSearchVal(value);
     };
 
     return (
@@ -111,25 +109,11 @@ const Support = () => {
 
 
                 <div>
-                    <Table
-                        columns={columns.map((val) => ({
-                            ...val,
-                            align: 'center',
-                        }))}
-                        size='small'
-                        virtual
-                        scroll={{ x: 1000, y: 600 }}
-                        dataSource={dataSource}
-                        rowKey="id"
-                        pagination={{
-                            total: dataSource.length,
-                            size: 'large',
-                            showSizeChanger: true,
-                            onChange: (page, pageSize) => {
-                                setCurrentPage(page);
-                                setPageSize(pageSize);
-                            },
-                        }}
+                    <CustomTable
+                        columns={columns}
+                        // loading={isPending}
+                        dataSource={testArr}
+                        scroll={{ x: 8 * 200, y: 79 * 10 }}
                     />
                 </div>
             </Layout>

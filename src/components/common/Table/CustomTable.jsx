@@ -20,7 +20,7 @@ const CustomTable = ({
 
   return (
     <>
-      {loading ? (
+      {(loading) ? (
         <TableSkeleton />
       ) : (
         <Table

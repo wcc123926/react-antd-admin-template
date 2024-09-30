@@ -13,18 +13,23 @@ const TableSkeleton = () => {
                 backgroundColor: colorBgContainer,
                 borderColor: colorBorder,
             }}
-            className="w-full p-4 border-t overflow-hidden"
+            className="w-full p-4 border-t"
         >
             <div className='overflow-hidden'>
-                <table className="table-auto w-full">
-                    <thead>
+                <table className="table-auto w-full rounded-lg -hidden">
+                    <thead >
                         <tr>
-                            {Array(5)
+                            {Array(10)
                                 .fill("")
                                 .map((_, index) => (
-                                    <th key={index} className="p-3">
+                                    <th key={index} className="p-3"
+                                        style={{
+                                            height: '20px',
+                                            width: '150px',
+                                            backgroundColor: colorBgLayout,
+                                        }}
+                                    >
                                         <div
-                                            className="shimmer"
                                             style={{
                                                 height: '20px',
                                                 width: '150px',
@@ -41,7 +46,7 @@ const TableSkeleton = () => {
                             .fill("")
                             .map((_, rowIndex) => (
                                 <tr key={rowIndex}>
-                                    {Array(5)
+                                    {Array(10)
                                         .fill("")
                                         .map((_, colIndex) => (
                                             <td key={colIndex} className="p-3">

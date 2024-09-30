@@ -1,5 +1,5 @@
-import React from 'react';
-import { Empty, Space } from 'antd';
+import React, { useEffect } from 'react';
+import { Empty } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { ButtonElm } from '../components';
 
@@ -11,7 +11,7 @@ const NotFound = () => {
     };
 
     return (
-        <div className="flex-grow w-full flex flex-col justify-center items-center gap-3 h-full">
+        <div className="flex-grow w-full flex flex-col justify-center items-center gap-3 h-[80vh]">
             <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 description={

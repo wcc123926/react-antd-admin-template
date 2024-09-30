@@ -1,6 +1,7 @@
 const initialState = {
     userData: null,
-    lightTheme: true
+    lightTheme: true,
+    collapse: false
 }
 
 const storageReducer = (state = initialState, action) => {
@@ -22,6 +23,12 @@ const storageReducer = (state = initialState, action) => {
             return {
                 ...state,
                 lightTheme: action.payload
+            }
+
+        case "STORE_MENU_COLLAPSE":
+            return {
+                ...state,
+                collapse: action.payload
             }
 
         default:

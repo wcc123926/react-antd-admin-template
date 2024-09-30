@@ -1,5 +1,5 @@
 import React from 'react';
-import { Divider, Form, Input, InputNumber, Layout, Skeleton, Space, theme } from 'antd';
+import { Divider, Form, Input, Layout, Skeleton, Space, theme } from 'antd';
 
 const ProfileSkeleton = () => {
     const {

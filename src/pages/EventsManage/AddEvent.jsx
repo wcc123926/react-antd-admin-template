@@ -288,15 +288,18 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                     </Row>
 
                     <Row gutter={16}>
+                        {/* Start Date */}
                         <Col span={12}>
                             <Form.Item
                                 label="Start Date & Time"
                                 name="start"
                                 rules={[
-                                    { required: true, message: 'Please select the start date' },
+                                    { required: true, message: 'Please select the start date and time' },
                                     () => ({
                                         validator(_, value) {
-                                            if (!value || value.isAfter(dayjs())) { return Promise.resolve(); }
+                                            if (!value || value.isAfter(dayjs())) {
+                                                return Promise.resolve();
+                                            }
                                             return Promise.reject(new Error('Start date must be in the future!'));
                                         },
                                     }),
@@ -304,34 +307,68 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                             >
                                 <DatePicker
                                     showTime
-                                    format={"YYYY-MM-DD HH:mm:ss"}
+                                    format="YYYY-MM-DD HH:mm:ss"
                                     className="w-full"
+                                    disabledDate={(current) => current && current < dayjs().startOf('day')}
+                                    disabledTime={(current) => {
+                                        if (current && current.isSame(dayjs(), 'day')) {
+                                            return {
+                                                disabledHours: () => [...Array(dayjs().hour()).keys()],
+                                                disabledMinutes: () => [...Array(dayjs().minute()).keys()],
+                                                disabledSeconds: () => [...Array(dayjs().second()).keys()],
+                                            };
+                                        }
+                                        return {};
+                                    }}
+                                    onChange={() => form.validateFields(["end"])}
                                 />
                             </Form.Item>
                         </Col>
+
+                        {/* End Date */}
                         <Col span={12}>
                             <Form.Item
                                 label="End Date & Time"
                                 name="end"
+                                dependencies={['start']}
                                 rules={[
-                                    { required: true, message: 'Please select the end date' },
-                                    () => ({
+                                    { required: true, message: 'Please select the end date and time' },
+                                    ({ getFieldValue }) => ({
                                         validator(_, value) {
-                                            if (!value || value.isAfter(dayjs())) { return Promise.resolve(); }
-                                            return Promise.reject(new Error('End date must be in the future!'));
+                                            const start = getFieldValue('start');
+                                            if (!value || (start && value.isAfter(start))) {
+                                                return Promise.resolve();
+                                            }
+                                            return Promise.reject(new Error('End date must be after the start date!'));
                                         },
                                     }),
                                 ]}
                             >
                                 <DatePicker
                                     showTime
-                                    format={"YYYY-MM-DD HH:mm:ss"}
+                                    format="YYYY-MM-DD HH:mm:ss"
                                     className="w-full"
+                                    disabledDate={(current) => {
+                                        const start = form.getFieldValue('start');
+                                        return current && current < (start ? start.startOf('day') : dayjs().startOf('day'));
+                                    }}
+                                    disabledTime={(current) => {
+                                        const start = form.getFieldValue('start');
+                                        if (start && current && current.isSame(start, 'day')) {
+                                            return {
+                                                disabledHours: () => [...Array(start.hour()).keys()],
+                                                disabledMinutes: () => [...Array(start.minute()).keys()],
+                                                disabledSeconds: () => [...Array(start.second()).keys()],
+                                            };
+                                        }
+                                        return {};
+                                    }}
+
+                                    onChange={() => form.validateFields(["start"])}
                                 />
                             </Form.Item>
                         </Col>
                     </Row>
-
 
                     <Row gutter={16}>
                         <Col span={24}>

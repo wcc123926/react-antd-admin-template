@@ -39,6 +39,9 @@ export const ButtonElm = ({ type = 'primary', variants, children, ...rest }) => 
         <Button
             type={type}
             className={buttonClasses(variants)}
+            style={{
+                cursor: "pointer"
+            }}
             {...rest}
         >
             {children}

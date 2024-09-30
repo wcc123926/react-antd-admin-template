@@ -16,7 +16,7 @@ const menuItems = [
 const BreadCrumbElm = () => {
   const location = useLocation();
   const pathSnippets = location.pathname.split('/').filter(i => i);
-  console.log(pathSnippets)
+
   const breadcrumbItems = [
     {
       title: <Link to="/">Home</Link>,
