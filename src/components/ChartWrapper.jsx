@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { theme } from 'antd';
+import { debounce } from 'lodash';
 
 const ChartWrapper = ({
     chartRef,
     option,
     renderChart,
-    collapsed,
     height = "300px"
 }) => {
     const chartInstanceRef = useRef(null);
@@ -19,27 +19,26 @@ const ChartWrapper = ({
     } = theme.useToken();
 
     useEffect(() => {
-        // Render the chart
         const chart = renderChart(chartRef, option);
         chartInstanceRef.current = chart;
 
-        const handleResize = () => {
+        const handleResize = debounce(() => {
             if (chartInstanceRef.current) {
                 chartInstanceRef.current.resize();
             }
-        };
+        }, 50);
 
         const resizeObserver = new ResizeObserver(() => {
             handleResize();
         });
 
-        resizeObserver.observe(chartRef.current); // Observe the chart container
+        resizeObserver.observe(chartRef.current);
 
-        window.addEventListener('resize', handleResize); // Listen for window resize
+        window.addEventListener('resize', handleResize);
 
         return () => {
             chart.dispose();
-            resizeObserver.disconnect(); // Stop observing on unmount
+            resizeObserver.disconnect();
             window.removeEventListener('resize', handleResize);
         };
     }, [option, renderChart, chartRef]);

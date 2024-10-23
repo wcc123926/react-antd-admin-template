@@ -75,7 +75,7 @@ const Profile = () => {
 
     return (
 
-        <>
+        <div className='mt-8'>
             {(isUpdating) &&
                 <OverlayLoading />
             }
@@ -247,7 +247,7 @@ const Profile = () => {
                     </Form>
                 </div >
             </Layout >
-        </>
+        </div>
     );
 };
 

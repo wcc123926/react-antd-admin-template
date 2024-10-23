@@ -78,12 +78,12 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
     const { mutate: addMutate, isPending } = useAddEventApi();
     const { mutate: uploadMutate, reset: uploadReset } = useUploadArtist();
     const { refetch } = useGetEventApi({
-        status: searchKey
+        status: searchKey,
     }) || {};
 
     const [fileList, setFileList] = useState([]);
 
-    const handleUpload = ({ file, onSuccess, onError, onProgress }) => {
+    const handleUpload = ({ file, onSuccess }) => {
         const formData = new FormData();
         formData.append('image', file);
 
@@ -297,7 +297,7 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                                     { required: true, message: 'Please select the start date and time' },
                                     () => ({
                                         validator(_, value) {
-                                            if (!value || value.isAfter(dayjs())) {
+                                            if (!value || value.isAfter(dayjs().subtract(1, 'second'))) {
                                                 return Promise.resolve();
                                             }
                                             return Promise.reject(new Error('Start date must be in the future!'));
@@ -311,15 +311,21 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                                     className="w-full"
                                     disabledDate={(current) => current && current < dayjs().startOf('day')}
                                     disabledTime={(current) => {
-                                        if (current && current.isSame(dayjs(), 'day')) {
+                                        const now = dayjs();
+
+                                        if (current && current.isSame(now, 'day')) {
+                                            const isCurrentHour = current.hour() === now.hour();
+                                            const isCurrentMinute = current.minute() === now.minute();
+
                                             return {
-                                                disabledHours: () => [...Array(dayjs().hour()).keys()],
-                                                disabledMinutes: () => [...Array(dayjs().minute()).keys()],
-                                                disabledSeconds: () => [...Array(dayjs().second()).keys()],
+                                                disabledHours: () => [...Array(now.hour()).keys()],
+                                                disabledMinutes: () => (isCurrentHour ? [...Array(now.minute()).keys()] : []),
+                                                disabledSeconds: () => (isCurrentHour && isCurrentMinute ? [...Array(now.second()).keys()] : []),
                                             };
                                         }
                                         return {};
                                     }}
+
                                     onChange={() => form.validateFields(["end"])}
                                 />
                             </Form.Item>
@@ -354,15 +360,20 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                                     }}
                                     disabledTime={(current) => {
                                         const start = form.getFieldValue('start');
+
                                         if (start && current && current.isSame(start, 'day')) {
+                                            const isCurrentHour = current.hour() === start.hour();
+                                            const isCurrentMinute = current.minute() === start.minute();
+
                                             return {
                                                 disabledHours: () => [...Array(start.hour()).keys()],
-                                                disabledMinutes: () => [...Array(start.minute()).keys()],
-                                                disabledSeconds: () => [...Array(start.second()).keys()],
+                                                disabledMinutes: () => (isCurrentHour ? [...Array(start.minute()).keys()] : []),
+                                                disabledSeconds: () => (isCurrentHour && isCurrentMinute ? [...Array(start.second()).keys()] : []),
                                             };
                                         }
                                         return {};
                                     }}
+
 
                                     onChange={() => form.validateFields(["start"])}
                                 />

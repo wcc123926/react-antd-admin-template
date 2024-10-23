@@ -2,8 +2,9 @@ import React, { useRef, useCallback, useMemo } from 'react';
 import * as echarts from 'echarts';
 import { theme } from 'antd';
 import { useSelector } from 'react-redux';
-import ChartWrapper from '../../components/ChartWrapper';
-
+import ChartWrapper from '../../../components/ChartWrapper';
+import { useGetEventApi } from '../../../apis/eventManageApi';
+import { sKey } from '../../EventsManage/EventsManage';
 
 
 
@@ -15,7 +16,6 @@ export const PieChartCategory = () => {
         },
     } = theme.useToken();
     const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
-    const collapsed = useSelector((state) => state.storageReducer.collapse);
 
     const catChartRef = useRef(null);
 
@@ -30,7 +30,7 @@ export const PieChartCategory = () => {
         backgroundColor: colorBgContainer,
         title: {
             text: 'Events Category Distribution',
-            subtext: 'Events Category Distribution',
+            subtext: 'Events Category Distribution of Ongoing Events',
             x: 'center',
         },
         tooltip: {
@@ -44,10 +44,10 @@ export const PieChartCategory = () => {
             }
         },
         legend: {
-            orient: 'vertical',
-            left: 'left',
+            orient: 'horizontal',
+            left: 'center',
+            bottom: '0',
             data: [
-                'ContactUs',
                 'Festivals',
                 'LiveConcerts',
                 'Marketing',
@@ -62,16 +62,15 @@ export const PieChartCategory = () => {
                 name: 'Events',
                 type: 'pie',
                 radius: '55%',
-                center: ['50%', '55%'],
+                center: ['50%', '50%'],
                 data: [
-                    { value: 234, name: 'ContactUs' },
-                    { value: 310, name: 'Festivals' },
-                    { value: 335, name: 'LiveConcerts' },
-                    { value: 135, name: 'Marketing' },
-                    { value: 420, name: 'Movies' },
-                    { value: 420, name: 'Others' },
-                    { value: 420, name: 'Seminar' },
-                    { value: 420, name: 'Concert' },
+                    { value: 10, name: 'Festivals' },
+                    { value: 10, name: 'LiveConcerts' },
+                    { value: 10, name: 'Marketing' },
+                    { value: 14, name: 'Movies' },
+                    { value: 13, name: 'Others' },
+                    { value: 15, name: 'Seminar' },
+                    { value: 11, name: 'Concert' },
                 ],
                 itemStyle: {
                     borderRadius: borderRadius,
@@ -87,13 +86,12 @@ export const PieChartCategory = () => {
             chartRef={catChartRef}
             option={option}
             renderChart={renderChart}
-            collapsed={collapsed}
             height='400px'
         />
     );
 };
 
-
+/************************************************************************************************* */
 export const PieChartStatus = () => {
     const {
         token: {
@@ -101,8 +99,29 @@ export const PieChartStatus = () => {
             borderRadius
         },
     } = theme.useToken();
+
+    const { data: completed } = useGetEventApi({
+        status: sKey.Completed,
+        page: 1
+    }) || {};
+
+    const { data: ongoing } = useGetEventApi({
+        status: sKey.Ongoing,
+        page: 1
+    }) || {};
+
+    const { data: pending } = useGetEventApi({
+        status: sKey.Pending,
+        page: 1
+    }) || {};
+
+    const statusData = useMemo(() => [
+        { value: pending?.total, name: "Pending" },
+        { value: completed?.total, name: "Completed" },
+        { value: ongoing?.total, name: "Ongoing" },
+    ], [completed?.total, ongoing?.total, pending?.total])
+
     const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
-    const collapsed = useSelector((state) => state.storageReducer.collapse);
     const statusChartRef = useRef(null);
     const chartInstanceRef = useRef(null); // To store the chart instance
 
@@ -116,8 +135,8 @@ export const PieChartStatus = () => {
     const option = useMemo(() => ({
         backgroundColor: colorBgContainer,
         title: {
-            text: 'Events Status',
-            subtext: 'Events Status Distribution',
+            text: 'Event Status Overview',
+            subtext: 'Event Status Distribution: Ongoing, Pending, and Completed',
             x: 'center',
         },
         tooltip: {
@@ -127,7 +146,8 @@ export const PieChartStatus = () => {
         legend: {
             orient: 'vertical',
             left: 'left',
-            data: ['Pending', 'Completed', 'Ongoing'],
+            bottom: '0',
+            data: ["Ongoing", "Completed", "Pending"],
         },
         toolbox: {
             feature: {
@@ -140,18 +160,14 @@ export const PieChartStatus = () => {
                 type: 'pie',
                 radius: '55%',
                 center: ['50%', '55%'],
-                data: [
-                    { value: 335, name: 'Pending' },
-                    { value: 310, name: 'Completed' },
-                    { value: 234, name: 'Ongoing' },
-                ],
+                data: statusData,
                 itemStyle: {
                     borderRadius: borderRadius,
                     borderWidth: 2,
                 },
             },
         ],
-    }), [colorBgContainer, borderRadius]);
+    }), [colorBgContainer, borderRadius, statusData]);
 
 
     return (
@@ -159,7 +175,6 @@ export const PieChartStatus = () => {
             chartRef={statusChartRef}
             option={option}
             renderChart={renderChart}
-            collapsed={collapsed}
             height='400px'
         />
     );

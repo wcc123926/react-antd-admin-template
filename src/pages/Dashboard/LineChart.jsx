@@ -7,25 +7,68 @@ import { useSelector } from 'react-redux';
 import ChartWrapper from '../../components/ChartWrapper';
 
 
+// Mock event data
+const generateMockEventData = (numEvents, numBookingTypes) => {
+    const eventTitles = [
+        "Music Festival", "Tech Conference", "Comedy Show", "Art Exhibition",
+        "Food Carnival", "Film Screening", "Startup Meetup", "Dance Competition",
+        "Literature Fest", "Charity Gala"
+    ];
+
+    const ticketTypes = [
+        "Children", "Adult", "Family", "worker", "managers", "staffs", "volunteers",
+        "full package", "ola fare", "Discount", "free drinks", "visit", "Kids", "Parents", "Pass"
+    ];
+
+    const mockEventData = [];
+
+    for (let i = 1; i <= numEvents; i++) {
+        const bookingInfo = [];
+
+        for (let j = 0; j < numBookingTypes; j++) {
+            const sold = Math.floor(Math.random() * 300);
+            const remaining = Math.floor(Math.random() * 100);
+            const price = Math.random() > 0.1 ? Math.floor(Math.random() * 300) : 0; // Some tickets free
+
+            bookingInfo.push({
+                type: ticketTypes[j % ticketTypes.length], // Use the ticket types in a loop
+                sold: sold,
+                remaining: remaining,
+                price: price
+            });
+        }
+
+        mockEventData.push({
+            id: i,
+            title: eventTitles[i % eventTitles.length], // Rotate through event titles
+            booking_info: bookingInfo
+        });
+    }
+
+    return mockEventData;
+};
+
+const mockEventData = generateMockEventData(10, 15); // 10 events, 15 booking types per event
+
+
+
 const LineChart = () => {
     const {
         token: { colorBgContainer }
     } = theme.useToken();
 
     const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
-    const collapsed = useSelector((state) => state.storageReducer.collapse);
 
     const chartRef = useRef(null);
     const chartInstanceRef = useRef(null); // To store the chart instance
 
-    const { data, isPending } = useGetEventApi({
-        status: "completed"
+    const { data: EventData, isPending } = useGetEventApi({
+        status: "completed",
     }) || {};
 
     const { data: ticketCatDrop } = useTicketCatDropApi(true) || {};
-
-    const eventData = data?.data;
-
+    const data = mockEventData; // Use the mock event data
+    const eventData = data;
 
     const renderChart = useCallback((chartRef, options) => {
         const chartInstance = echarts.init(chartRef.current, lightTheme ? null : "dark", {
@@ -36,6 +79,7 @@ const LineChart = () => {
         return chartInstance;
     }, [lightTheme]);
 
+
     const processEventData = useCallback((data) => {
         const eventNames = data?.map(event => event.title);
         const ticketTypes = ticketCatDrop?.ticket_kinds?.length ? ticketCatDrop.ticket_kinds.map(val => (val.title)) : [];
@@ -44,12 +88,21 @@ const LineChart = () => {
             name: type,
             type: 'line',
             data: data?.map(event =>
-                event.ticket_info.find(ticket => ticket.type === type)?.sold || 0
+                event.booking_info.find(ticket => ticket.type === type)?.sold || 0 // Sold tickets
             ),
         }));
 
-        return { eventNames, seriesData };
+        const remainingData = ticketTypes.map(type => ({
+            name: `${type} Remaining`,
+            type: 'line',
+            data: data?.map(event =>
+                event.booking_info.find(ticket => ticket.type === type)?.remaining || 0 // Remaining tickets
+            ),
+        }));
+
+        return { eventNames, seriesData: [...seriesData] }; // Combine sold and remaining series
     }, [ticketCatDrop?.ticket_kinds]);
+
 
     const { eventNames, seriesData } = processEventData(eventData);
 
@@ -64,16 +117,16 @@ const LineChart = () => {
         legend: {
             orient: 'horizontal',
             align: 'auto',
-            type: 'scroll', // Scrolls the legend if it overflows
-            top: '10%', // Place the legend below the title
-            right: '10%', // Adjust distance from the right of the container
+            type: 'scroll',
+            top: '10%',
+            left: 0,
+            right: 0,
             data: seriesData.map(series => series.name)
         },
         grid: {
-            left: '10%',   // Distance from the left edge of the container
-            right: '10%',  // Distance from the right edge of the container
-            top: '20%',    // Distance from the top edge of the container
-            bottom: '10%', // Distance from the bottom edge of the container
+            right: 0,
+            top: '20%',
+            bottom: '10%',
             containLabel: true // Ensures labels are fully displayed
         },
         xAxis: {
@@ -92,31 +145,11 @@ const LineChart = () => {
     }), [eventNames, seriesData, colorBgContainer]);
 
 
-    // useEffect(() => {
-    //     const chart = renderChart(chartRef, option);
-    //     const handleResize = () => {
-    //         if (chartInstanceRef.current) { chartInstanceRef.current.resize(); }
-    //     };
-    //     window.addEventListener('resize', handleResize);
-    //     return () => {
-    //         chart.dispose();
-    //         window.removeEventListener('resize', handleResize);
-    //     };
-    // }, [option, renderChart, collapsed]);
-
-    // useEffect(() => {
-    //     setTimeout(() => {
-    //         if (chartInstanceRef.current) { chartInstanceRef.current.resize(); }
-    //     }, 200);
-    // }, [collapsed]);
-
-
     return (
         <ChartWrapper
             chartRef={chartRef}
             option={option}
             renderChart={renderChart}
-            collapsed={collapsed}
             height='400px'
         />
     )
@@ -134,4 +167,31 @@ export default LineChart;
  * For dashboard, we also gonna show latest featured nd popular datas
  * Not in table and only few datas. skip the detail, go with important stuffs
  * like name, image and other relevant stuffs which you wanna check first before anything else in a table
+ */
+
+/**
+ * total tickets / sold per latest event.
+ * 
+ */
+
+
+/**
+ * 
+    // useEffect(() => {
+    //     const chart = renderChart(chartRef, option);
+    //     const handleResize = () => {
+    //         if (chartInstanceRef.current) { chartInstanceRef.current.resize(); }
+    //     };
+    //     window.addEventListener('resize', handleResize);
+    //     return () => {
+    //         chart.dispose();
+    //         window.removeEventListener('resize', handleResize);
+    //     };
+    // }, [option, renderChart, collapsed]);
+
+    // useEffect(() => {
+    //     setTimeout(() => {
+    //         if (chartInstanceRef.current) { chartInstanceRef.current.resize(); }
+    //     }, 200);
+    // }, [collapsed]);
  */

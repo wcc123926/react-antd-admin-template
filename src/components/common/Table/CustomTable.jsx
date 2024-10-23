@@ -11,10 +11,14 @@ const CustomTable = ({
   rowKey = "id",
   expandable = false,
   loading,
-  pagination = {
-    size: 'large',
-    showSizeChanger: true,
-  },
+  //pagination
+  pageExist = true,
+  totalEvents,
+  lastPage,
+  currentPage,
+  setCurrentPage,
+  pageSize,
+  setPageSize,
   ...rest
 }) => {
 
@@ -34,7 +38,19 @@ const CustomTable = ({
           scroll={scroll}
           dataSource={dataSource}
           rowKey={rowKey}
-          pagination={pagination}
+          pagination={pageExist ? {
+            size: 'large',
+            position: ['bottomCenter'],
+            showSizeChanger: true,
+            current: currentPage,
+            total: totalEvents,
+            pageSize: pageSize,
+            onChange: (page, pageSize) => {
+              setPageSize(pageSize);
+              setCurrentPage(page);
+            },
+          } : false}
+
           expandable={expandable}
           {...rest}
         />
