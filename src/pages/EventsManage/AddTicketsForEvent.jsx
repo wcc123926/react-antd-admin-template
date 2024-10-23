@@ -13,7 +13,6 @@ const AddTicketsForEvent = ({
     setOpenAdd,
     ticketList,
     setTicketList,
-    fromEvent = false,
     formEvent
 }) => {
 

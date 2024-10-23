@@ -1,10 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Button, Image, Input, Layout, Space, Table, Tag, theme, Typography } from 'antd';
+import { Image, Input, Layout, Popconfirm, Space, Table, Tag, theme, Tooltip, Typography } from 'antd';
 import Title from 'antd/es/typography/Title';
 import { ButtonElm, CustomTable } from '../../components';
-import AddAritst from './AddAritst';
 import { EyeOutlined } from '@ant-design/icons';
-import { useArtistApi } from '../../apis/artistApi';
+import { useArtistApi, useDelArtistApi } from '../../apis/artistApi';
+import { CiEdit } from 'react-icons/ci';
+import { MdDeleteOutline } from 'react-icons/md';
+import EditArtist from './EditArtist';
+import AddArtist from './AddAritst';
 
 const { Text } = Typography;
 const { Search } = Input;
@@ -13,7 +16,9 @@ const { Search } = Input;
 const ArtistsManage = () => {
 
     const [openAdd, setOpenAdd] = useState(false)
+    const [openEdit, setOpenEdit] = useState(false)
     const [searchVal, setSearchVal] = useState("")
+    const [selected, setSelected] = useState(null)
 
     const {
         token: {
@@ -24,11 +29,12 @@ const ArtistsManage = () => {
         }
     } = theme.useToken();
 
-    const { data, isPending } = useArtistApi(true) || {};
+    const { mutate: delMutate } = useDelArtistApi();
 
-    const artistData = useMemo(() => (
-        data?.artists ? [...data.artists].reverse() : []
-    ), [data?.artists]);
+    const { data, isPending, refetch } = useArtistApi(true) || {};
+
+    const artistData = data?.data;
+
 
     const displayData = useMemo(() => {
         return artistData?.filter((data) => {
@@ -53,6 +59,17 @@ const ArtistsManage = () => {
         { text: 'Active', value: 'active' },
         { text: 'Inactive', value: 'inactive' }
     ];
+
+    const handleEdit = (data) => {
+        setSelected(data);
+        setOpenEdit(true);
+    }
+
+    const handleDelete = (id) => {
+        delMutate(id, {
+            onSuccess: () => { refetch() }
+        });
+    }
 
     const columns = [
         {
@@ -119,11 +136,44 @@ const ArtistsManage = () => {
         },
         {
             title: 'Action',
+            fixed: 'right',
             align: "center",
-            width: 150,
-            render: () => (
+            width: 100,
+            render: (data) => (
                 <div className='cell-center'>
-                    <Button type="link">Edit</Button>
+                    <Space size={'small'}>
+                        <Tooltip title="Edit">
+                            <ButtonElm
+                                style={{ padding: '0 5px' }}
+                                type={"text"}
+                                onClick={() => handleEdit(data)}
+                            >
+                                <CiEdit
+                                    size={20}
+                                    className='cursor-pointer text-blue-600'
+                                />
+                            </ButtonElm>
+                        </Tooltip>
+
+                        <Tooltip title="Delete">
+                            <Popconfirm
+                                title="Delete Event"
+                                description="Are you sure you want to delete this event?"
+                                onConfirm={() => handleDelete(data.id)}
+                                onOpenChange={() => console.log('open change')}
+                            >
+                                <ButtonElm
+                                    style={{ padding: '0 5px' }}
+                                    type={"text"}
+                                >
+                                    <MdDeleteOutline
+                                        size={20}
+                                        className='cursor-pointer text-red-500'
+                                    />
+                                </ButtonElm>
+                            </Popconfirm>
+                        </Tooltip>
+                    </Space>
                 </div>
             )
         },
@@ -179,6 +229,7 @@ const ArtistsManage = () => {
                                 </div>
                             ),
                         }}
+                        pageExist={false}
                     />
                     {/* <Table
                         columns={columns}
@@ -203,9 +254,16 @@ const ArtistsManage = () => {
                 </div>
             </Layout>
 
-            <AddAritst
+            <AddArtist
                 openAdd={openAdd}
                 setOpenAdd={setOpenAdd}
+            />
+
+            <EditArtist
+                openEdit={openEdit}
+                setOpenEdit={setOpenEdit}
+                selected={selected}
+                setSelected={setSelected}
             />
         </>
     );

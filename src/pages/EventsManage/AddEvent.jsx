@@ -10,14 +10,15 @@ import Editor from '../../components/Editor';
 import AddVenue from './AddVenue';
 import { useArtistApi } from '../../apis/artistApi';
 import { EyeOutlined } from '@ant-design/icons';
-import AddAritst from '../ArtistsManage/AddAritst';
 import { useUploadArtist } from '../../apis/filesApi';
 import { useAddTicketApi } from '../../apis/ticketManageApi';
 import AddTicketsForEvent from './AddTicketsForEvent';
+import AddArtist from '../ArtistsManage/AddAritst';
+import { sKey } from './EventsManage';
 
 const { Text } = Typography;
 
-const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
+const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
 
     const [form] = Form.useForm();
 
@@ -63,9 +64,7 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
 
     /**Artist******************************************************************* */
     const { data } = useArtistApi(openAdd) || {};
-    const artistData = useMemo(() => (
-        data?.artists ? [...data.artists].reverse() : []
-    ), [data?.artists]);
+    const artistData = data?.data;
 
     const artistOptions = artistData?.map(val => ({
         label: val.name,
@@ -76,9 +75,10 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
 
     const { reset: resetTickets } = useAddTicketApi();
     const { mutate: addMutate, isPending } = useAddEventApi();
-    const { mutate: uploadMutate, reset: uploadReset } = useUploadArtist();
+    const { mutate: uploadMutate, reset: uploadReset, isPending: isUploading } = useUploadArtist();
     const { refetch } = useGetEventApi({
-        status: searchKey,
+        status: sKey.Ongoing,
+        page: 1
     }) || {};
 
     const [fileList, setFileList] = useState([]);
@@ -105,6 +105,7 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
 
         addMutate(formattedValues, {
             onSuccess: () => {
+                setSearchKey(sKey.Ongoing)
                 refetch();
                 onClose();
                 setTicketList([]);
@@ -175,7 +176,7 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                         Cancel
                     </ButtonElm>
                     <ButtonElm
-                        disabled={isPending}
+                        disabled={isPending || isUploading}
                         htmlType="submit"
                         onClick={() => form.submit()}
                     >
@@ -655,7 +656,8 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                                             alt='Artist'
                                             className='w-full aspect-square rounded-full object-cover object-top'
                                             preview={{
-                                                mask: <EyeOutlined />
+                                                mask: <EyeOutlined />,
+                                                maskClassName: "rounded-full"
                                             }}
                                         />
                                     </div>
@@ -672,7 +674,6 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
             <AddTicketsForEvent
                 openAdd={openTicketAdd}
                 setOpenAdd={setOpenTicketAdd}
-                fromEvent={true}
                 ticketList={ticketList}
                 setTicketList={setTicketList}
                 formEvent={form}
@@ -683,7 +684,7 @@ const AddEvent = ({ searchKey, openAdd, setOpenAdd }) => {
                 setOpenVenueAdd={setOpenVenueAdd}
             />
 
-            <AddAritst
+            <AddArtist
                 openAdd={openArtistAdd}
                 setOpenAdd={setOpenArtistAdd}
             />

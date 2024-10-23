@@ -1,18 +1,21 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Button, Image, Input, Layout, Select, Space, Table, Tag, theme, Tooltip, Typography } from 'antd';
+import { Image, Input, Layout, Popconfirm, Select, Space, Table, Tag, theme, Tooltip, Typography } from 'antd';
 import { ButtonElm, CustomTable } from '../../components';
 import AddEvent from './AddEvent';
 import { EyeOutlined } from '@ant-design/icons';
 import TableModal from './TableModal';
-import { useGetEventApi } from '../../apis/eventManageApi';
+import { useDelVenueApi, useGetEventApi } from '../../apis/eventManageApi';
 import dayjs from 'dayjs';
 import { FcInfo } from "react-icons/fc";
 import { highlightText, noData } from '../../utils/helpers';
+import { MdDeleteOutline } from "react-icons/md";
+import { CiEdit } from "react-icons/ci";
+import EditEvent from './EditEvent';
 
 const { Text, Title } = Typography;
 const { Search } = Input;
 
-const sKey = {
+export const sKey = {
     "Pending": "pending",
     "Completed": "completed",
     "Ongoing": "ongoing",
@@ -26,6 +29,7 @@ export const tbMdlKey = {
 }
 
 const EventsManage = () => {
+
     const {
         token: { colorBgContainer, colorText, borderRadiusLG, boxShadow },
     } = theme.useToken();
@@ -35,15 +39,30 @@ const EventsManage = () => {
         value: sKey[key]
     }));
 
-    const [searchKey, setSearchKey] = useState(sKey.Completed)
+    const [searchKey, setSearchKey] = useState(sKey.Ongoing)
     const [searchVal, setSearchVal] = useState("")
     const [selected, setSelected] = useState(null)
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(12)
 
-    const { data, isPending } = useGetEventApi({
-        status: searchKey
-    }) || {};
+    const { mutate: delMutate } = useDelVenueApi();
+
+    const eventParams = {
+        pageSize: pageSize,
+        page: currentPage,
+        status: searchKey,
+    }
+    const { data, isPending, refetch } = useGetEventApi(eventParams) || {};
 
     const eventData = data?.data;
+    const totalEvents = data?.total;
+    const lastPage = data?.last_page;
+
+    const handleDelete = (id) => {
+        delMutate(id, {
+            onSuccess: () => { refetch() }
+        });
+    }
 
     const fullDateFormat = useCallback((date) => {
         const formattedDate = date ? dayjs(date).format('DD/MM/YYYY h:mm A') : null;
@@ -86,9 +105,11 @@ const EventsManage = () => {
         title: null
     })
     const [openAdd, setOpenAdd] = useState(false)
+    const [openEdit, setOpenEdit] = useState(false)
 
     const changeSearchParams = (value) => {
-        setSearchKey(value)
+        setSearchKey(value);
+        setCurrentPage(1);
     }
 
     const openDetailModal = ({ title, data }) => {
@@ -100,6 +121,10 @@ const EventsManage = () => {
         }));
     }
 
+    const handleEdit = (data) => {
+        setSelected(data);
+        setOpenEdit(true);
+    }
 
     const columns = [
         {
@@ -321,11 +346,52 @@ const EventsManage = () => {
             title: 'Action',
             fixed: 'right',
             width: 100,
-            align: "center",
-            render: () => (
-                <div className='cell-center'><Button type="link">Edit</Button></div>
-            )
-        },
+            align: 'center',
+            render: (data) => (
+                <div className='cell-center'>
+                    <Space size={'small'}>
+                        {searchKey !== sKey.pending ? (
+                            <>
+                                <Tooltip title="Edit">
+                                    <ButtonElm
+                                        style={{ padding: '0 5px' }}
+                                        type={'text'}
+                                        onClick={() => handleEdit(data)}
+                                    >
+                                        <CiEdit
+                                            size={20}
+                                            className='cursor-pointer text-blue-600'
+                                        />
+                                    </ButtonElm>
+                                </Tooltip>
+
+                                <Tooltip title="Delete">
+                                    <Popconfirm
+                                        title="Delete Event"
+                                        description="Are you sure you want to delete this event?"
+                                        onConfirm={() => handleDelete(data.id)}
+                                        onOpenChange={() => console.log('open change')}
+                                    >
+                                        <ButtonElm
+                                            style={{ padding: '0 5px' }}
+                                            type={'text'}
+                                        >
+                                            <MdDeleteOutline
+                                                size={20}
+                                                className='cursor-pointer text-red-500'
+                                            />
+                                        </ButtonElm>
+                                    </Popconfirm>
+                                </Tooltip>
+                            </>
+                        ) : (
+                            <Text type="secondary">No Actions</Text>
+                        )}
+                    </Space>
+                </div>
+            ),
+        }
+
     ];
 
 
@@ -381,7 +447,7 @@ const EventsManage = () => {
                         columns={columns}
                         loading={isPending}
                         dataSource={displayData}
-                        scroll={{ x: 12 * 200, y: 79 * 10 }}
+                        scroll={{ x: 12 * 200, y: 79 * 12 }}
                         expandable={{
                             columnWidth: 30,
                             expandedRowRender: (record) => (
@@ -390,14 +456,28 @@ const EventsManage = () => {
                                 </div>
                             ),
                         }}
+                        totalEvents={totalEvents}
+                        lastPage={lastPage}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        pageSize={pageSize}
+                        setPageSize={setPageSize}
                     />
                 </div>
             </Layout>
 
             <AddEvent
-                searchKey={searchKey}
+                setSearchKey={setSearchKey}
                 openAdd={openAdd}
                 setOpenAdd={setOpenAdd}
+            />
+
+            <EditEvent
+                searchKey={searchKey}
+                openEdit={openEdit}
+                setOpenEdit={setOpenEdit}
+                selected={selected}
+                setSelected={setSelected}
             />
 
             <TableModal

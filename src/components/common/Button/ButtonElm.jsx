@@ -16,38 +16,42 @@ const buttonClasses = tv({
         // color: 'primary',
     },
 });
-
 /**
  * @typedef {Object} ButtonVariants
- * @property {'primary'|'none'} [color] - The color variant of the button.
- * @property {boolean} [flexCenter] - Whether the button has flex and centered content.
+ * @property {'primary'|'default'|'dashed'|'link'|'text'|'ghost'} [type] - The variant type of the button, based on Ant Design's button types.
+ * @property {boolean} [flexCenter] - Whether the button content is centered using flexbox.
  */
 
 /**
  * @typedef {Object} ButtonProps
- * @property {ButtonVariants} [variants] - The variants for the button styling.
- * @property {React.ReactNode} children - The content inside the button.
- * @property {React.ButtonHTMLAttributes<HTMLButtonElement>} [rest] - Other button attributes.
+ * @property {ButtonVariants} [variants] - The variants for additional button styling.
+ * @property {'primary'|'default'|'dashed'|'link'|'text'|'ghost'} [type] - The main type of the button as per Ant Design's supported types.
+ * @property {React.ReactNode} children - The content to be displayed inside the button.
+ * @property {React.ButtonHTMLAttributes<HTMLButtonElement>} [rest] - Any other HTML attributes for the button.
  */
 
 /**
+ * Button component using Ant Design's Button with custom variants.
  * @param {ButtonProps} props - The properties for the button component.
  * @returns {JSX.Element} The rendered button component.
  */
-export const ButtonElm = ({ type = 'primary', variants, children, ...rest }) => {
+export const ButtonElm = ({ type = 'primary', variants, children, style, ...rest }) => {
     return (
         <Button
             type={type}
             className={buttonClasses(variants)}
             style={{
-                cursor: "pointer"
+                cursor: "pointer",
+                // transitionDuration: '200ms'
+                ...style
             }}
             {...rest}
         >
             {children}
         </Button>
-    )
+    );
 };
+
 
 /**
  * Usage:
@@ -57,3 +61,5 @@ export const ButtonElm = ({ type = 'primary', variants, children, ...rest }) => 
  *    variants={{ color: "primary", flexCenter: true, border: "secondary" }}
  * >Label</ButtonElm>
  */
+
+

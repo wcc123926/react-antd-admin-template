@@ -27,8 +27,32 @@ export const useAddArtistApi = () => {
 };
 /*********************************************** ***********************************************/
 
+const editArtistApi = async ({ id, formData }) => {
+    const url = `/manager/artists/${id}`;
+    const response = await axiosInstance.post(url, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    });
+    return response.data;
+};
+
+export const useEditArtistApi = () => {
+
+    return useMutation({
+        mutationFn: editArtistApi,
+        onSuccess: () => {
+            showMessage('success', "Artist Updated successfully!");
+        },
+        onError: (err) => {
+            handleError(err);
+        }
+    });
+};
+/*********************************************** ***********************************************/
+
 const artistApi = async () => {
-    const url = `/manager/get-artists`;
+    const url = `/manager/artists`;
     const response = await axiosInstance.get(url);
     return response.data;
 };
@@ -39,4 +63,26 @@ export const useArtistApi = (trigger) => {
         queryKey: ["artistApi"],
         enabled: !!trigger
     })
+};
+
+/*********************************************** ***********************************************/
+
+const delArtistApi = async (id) => {
+    const url = `/manager/artists/${id}`;
+    const response = await axiosInstance.delete(url);
+    return response.data;
+};
+
+export const useDelArtistApi = () => {
+
+    return useMutation({
+        mutationFn: delArtistApi,
+        onSuccess: (data) => {
+            console.log(data, 'del data')
+            showMessage('success', "Artist deleted successfully!");
+        },
+        onError: (err) => {
+            handleError(err);
+        }
+    });
 };

@@ -3,6 +3,7 @@ import { Input, Layout, Space, Tag, theme, Typography } from 'antd';
 import AddTicket from './AddTicket';
 import { ButtonElm, CustomTable } from '../../components';
 import { noData, upperFirst } from '../../utils/helpers';
+import { useGetTicketApi } from '../../apis/ticketManageApi';
 
 const { Text, Title } = Typography;
 const { Search } = Input;
@@ -44,8 +45,10 @@ const TicketsManage = () => {
         }
     }));
 
+    const { data, isPending } = useGetTicketApi() || {};
+    const dataSource = data?.tickets;
+
     const [openAdd, setOpenAdd] = useState(false)
-    const [dataSource, setDataSource] = useState(testArr);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [searchText, setSearchText] = useState('');
@@ -54,21 +57,23 @@ const TicketsManage = () => {
         {
             title: 'S.N',
             width: 100,
-            dataIndex: 'id',
-            sorter: (a, b) => a.id - b.id,
-            render: (text) => (<div className='cell-center'>
-                <Text type='secondary'>#<Text>{text}</Text></Text>
-            </div>)
+            dataIndex: ['ticket', 'id'],
+            sorter: (a, b) => a.ticket.id - b.ticket.id,
+            render: (text) => (
+                <div className='cell-center'>
+                    <Text type='secondary'>#<Text>{text}</Text></Text>
+                </div>
+            ),
         },
         {
             title: 'Price (AUD)',
             width: 120,
-            dataIndex: 'price',
-            sorter: (a, b) => a.price - b.price,
+            dataIndex: ['ticket', 'price'],
+            sorter: (a, b) => a.ticket.price - b.ticket.price,
             render: (price, data) => (
                 <div className='cell-center'>
-                    {data.type === "free" ? (
-                        <Tag color='green'>{data.type && upperFirst(data.type)}</Tag>
+                    {data.ticket.type === "free" ? (
+                        <Tag color='green'>{data.ticket.type && upperFirst(data.ticket.type)}</Tag>
                     ) : (
                         <Space direction='horizontal'>
                             <Text strong>${price}</Text>
@@ -76,7 +81,7 @@ const TicketsManage = () => {
                         </Space>
                     )}
                 </div>
-            )
+            ),
         },
         {
             title: 'Ticket Availability',
@@ -86,11 +91,11 @@ const TicketsManage = () => {
                     <Space className='mr-auto ml-8 w-full text-start' direction='vertical'>
                         <Space direction='horizontal'>
                             <Text>Remaining:</Text>
-                            <Text>{data.remaining} <Text type='secondary'>tickets</Text></Text>
+                            <Text>{data.ticket.remaining} <Text type='secondary'>tickets</Text></Text>
                         </Space>
                         <Space direction='horizontal'>
                             <Text>Total Tickets:</Text>
-                            <Text>{data.total} <Text type='secondary'>tickets</Text></Text>
+                            <Text>{data.ticket.total} <Text type='secondary'>tickets</Text></Text>
                         </Space>
                     </Space>
                 </div>
@@ -99,25 +104,25 @@ const TicketsManage = () => {
         {
             title: 'Booked',
             width: 120,
-            dataIndex: 'booked',
-            sorter: (a, b) => a.booked - b.booked,
-            render: (data) => (
+            dataIndex: ['ticket', 'booked'],
+            sorter: (a, b) => (a.ticket.booked || 0) - (b.ticket.booked || 0),
+            render: (booked) => (
                 <div className='cell-center'>
-                    {data ? (
-                        <Text >{data} <Text type='secondary'>tickets</Text></Text>
+                    {booked ? (
+                        <Text>{booked} <Text type='secondary'>tickets</Text></Text>
                     ) : (
-                        noData(data)
+                        noData(booked)
                     )}
                 </div>
             ),
         },
         {
             title: 'Package',
-            // width: 100,
-            dataIndex: ['kind_info', 'title'],
+            dataIndex: ['ticket', 'kind_info', 'title'],
             render: (text) => <div className='cell-center'>{noData(text)}</div>,
         },
     ];
+
 
 
     const handleSearch = (value) => {
@@ -160,7 +165,9 @@ const TicketsManage = () => {
                     <CustomTable
                         columns={columns}
                         dataSource={dataSource}
+                        loading={isPending}
                         scroll={{ x: 5 * 150, y: 79 * 10 }}
+                        pageExist={false}
                         bordered
                     />
                 </div>

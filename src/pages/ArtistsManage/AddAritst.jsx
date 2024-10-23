@@ -6,7 +6,7 @@ import Editor from '../../components/Editor';
 import { useAddArtistApi, useArtistApi } from '../../apis/artistApi';
 
 
-const AddAritst = ({ openAdd, setOpenAdd }) => {
+const AddArtist = ({ openAdd, setOpenAdd }) => {
 
     const [form] = Form.useForm();
 
@@ -151,17 +151,4 @@ const AddAritst = ({ openAdd, setOpenAdd }) => {
     );
 };
 
-export default AddAritst;
-/**
- * 
- *     "data": {
-        "name": "john",
-        "detail": "sldkf sdfasdhflk",
-        "status": "active",
-        "image": "1656483367.jpg",
-        "updated_at": "2022-06-29T06:16:07.000000Z",
-        "created_at": "2022-06-29T06:16:07.000000Z",
-        "id": 7,
-        "image_url": "http://127.0.0.1:8000/upload/artist/1656483367.jpg"
-    }
- */
+export default AddArtist;

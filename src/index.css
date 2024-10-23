@@ -32,18 +32,6 @@ body {
   transform: translate(-50%, -50%) !important;
 }
 
-/* Hide default increase and decrease button of numeric inputs */
-input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input[type='number'] {
-  -moz-appearance: textfield;
-}
-
-
 /*******************************************************************************************/
 
 .quill>* {
@@ -54,14 +42,12 @@ input[type='number'] {
 .quill>.ql-toolbar {
   border-radius: 10px 10px 0 0;
   border-color: inherit !important;
-  /* Ensures toolbar border matches theme */
 }
 
 .quill>.ql-container {
   font-size: inherit;
   border-radius: 0 0 10px 10px;
   border-color: inherit !important;
-  /* Ensures container border matches theme */
 }
 
 .ql-toolbar.ql-snow .ql-picker-label {
@@ -96,27 +82,4 @@ input[type='number'] {
 
 .ql-snow .ql-editor {
   border-color: inherit !important;
-}
-
-
-
-/* Scrollbar custom view */
-@media screen and (min-width: 1024px) {
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 5px;
-  }
-
-  ::-webkit-scrollbar-track {
-    /* background: #F1F1F1; */
-  }
-
-  ::-webkit-scrollbar-thumb {
-    /* background: #C1C1C1; */
-    border-radius: 6px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    /* background: #A8A8A8; */
-  }
 }
