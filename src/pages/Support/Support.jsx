@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Button, Input, Layout, theme, Typography } from 'antd';
-import Title from 'antd/es/typography/Title';
 import { noData } from '../../utils/helpers';
 import { CustomTable } from '../../components';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 const { Search } = Input;
 
 const Support = () => {
@@ -114,6 +113,7 @@ const Support = () => {
                         // loading={isPending}
                         dataSource={testArr}
                         scroll={{ x: 8 * 200, y: 79 * 10 }}
+                        bordered
                     />
                 </div>
             </Layout>

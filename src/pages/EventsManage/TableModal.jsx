@@ -1,11 +1,11 @@
-import { Modal } from 'antd';
-import Title from 'antd/es/typography/Title';
+import { Modal, Typography } from 'antd';
 import { tbMdlKey } from './EventsManage';
 import ArtistModal from './DetailModal/ArtistModal';
 import TicketModal from './DetailModal/TicketModal';
 import BookingModal from './DetailModal/BookingModal';
 import VenueModal from './DetailModal/VenueModal';
 
+const { Title } = Typography;
 
 const TableModal = ({
     title,

@@ -1,10 +1,11 @@
-import { Divider, Form, Image, Input, InputNumber, Layout, Space, Upload, theme } from 'antd';
-import Title from 'antd/es/typography/Title';
+import { Divider, Form, Image, Input, Layout, Space, Typography, Upload, theme } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { UploadOutlined } from '@ant-design/icons';
 import { useGetProfile, useUpdateProfile, useUploadImg } from '../../../apis/settingsApi';
 import ProfileSkeleton from './ProfileSkeleton';
 import { ButtonElm, OverlayLoading } from '../../../components';
+
+const { Title } = Typography;
 
 const Profile = () => {
 
@@ -172,7 +173,7 @@ const Profile = () => {
                                     name="phone"
                                     rules={[{ required: true, message: 'Please enter your phone number' }]}
                                 >
-                                    <InputNumber className='w-full' placeholder="Enter your phone number" readOnly={!isEditing} />
+                                    <Input type="tel" className="w-full" placeholder="Enter phone number..." />
                                 </Form.Item>
 
                                 <Form.Item

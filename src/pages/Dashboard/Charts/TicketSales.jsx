@@ -136,7 +136,6 @@ const TicketSales = () => {
         tooltip: {
             trigger: 'axis',
             formatter: function (params) {
-                const totalSales = params[0].data.TotalSales;
                 const Event = params[0].data.Event;
                 let tooltipContent = `
                     <div style="margin-bottom: 2px; ">

@@ -3,17 +3,17 @@ import { Drawer, Form, Space, Select, Row, Col, Input, Checkbox, DatePicker, Inp
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { ButtonElm } from '../../components';
 import dayjs from 'dayjs';
-import { useEventCategoryApi, useVenueDropApi } from '../../apis/dropdownApi';
-import { useEditEventApi, useGetEventApi } from '../../apis/eventManageApi';
+import { useArtistDropApi, useEventCategoryApi, useVenueDropApi } from '../../apis/dropdownApi';
+import { useEditEventApi } from '../../apis/eventManageApi';
 import "react-quill/dist/quill.snow.css";
 import Editor from '../../components/Editor';
 import AddVenue from './AddVenue';
-import { useArtistApi } from '../../apis/artistApi';
 import { EyeOutlined } from '@ant-design/icons';
 import { useUploadArtist } from '../../apis/filesApi';
 import { useAddTicketApi } from '../../apis/ticketManageApi';
 import AddTicketsForEvent from './AddTicketsForEvent';
 import AddArtist from '../ArtistsManage/AddAritst';
+import { useQueryClient } from '@tanstack/react-query';
 
 const { Text } = Typography;
 
@@ -26,6 +26,7 @@ const EditEvent = ({
 }) => {
 
     const [form] = Form.useForm();
+    const queryClient = useQueryClient();
 
     const {
         token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary },
@@ -91,9 +92,8 @@ const EditEvent = ({
 
 
     /**Artist******************************************************************* */
-    const { data } = useArtistApi(openEdit) || {};
-    const artistData = data?.data;
-
+    const { data } = useArtistDropApi(openEdit) || {};
+    const artistData = data;
 
     // To update the Artist list with selected event's existing artists
     useEffect(() => {
@@ -114,10 +114,7 @@ const EditEvent = ({
     const { reset: resetTickets } = useAddTicketApi();
     const { mutate: editMutate, isPending } = useEditEventApi();
     const { mutate: uploadMutate, reset: uploadReset, isPending: isUploading } = useUploadArtist();
-    const { refetch } = useGetEventApi({
-        status: searchKey,
-        page: 1
-    }) || {};
+
 
     const [fileList, setFileList] = useState([]);
 
@@ -145,10 +142,12 @@ const EditEvent = ({
         };
 
         editMutate(formattedValues, {
-            onSuccess: () => {
-                refetch();
+            onSuccess: async () => {
                 onClose();
                 setTicketList([]);
+                await queryClient.invalidateQueries({
+                    queryKey: ['getEventApi']
+                })
             }
         });
     };
@@ -196,7 +195,7 @@ const EditEvent = ({
     }, [form, venueDrop?.venue])
 
     const handleAritstView = (valId) => {
-        const matchingArtists = valId.map(id => artistData.find(artist => artist.id === id));
+        const matchingArtists = valId.map(id => artistData?.find(artist => artist.id === id));
         setMatchingArtists(matchingArtists);
     }
 
@@ -591,7 +590,7 @@ const EditEvent = ({
                                 label="Venue Contact Phone"
                                 name="contact_phone"
                             >
-                                <InputNumber readOnly={true} className="w-full" placeholder="Enter phone number..." />
+                                <Input type="tel" className="w-full" placeholder="Enter phone number..." />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -672,7 +671,7 @@ const EditEvent = ({
                                 name="phone"
                                 rules={[{ required: true, message: 'Please enter the organizer contact number' }]}
                             >
-                                <InputNumber className="w-full" placeholder="Enter contact number..." />
+                                <Input type="tel" className="w-full" placeholder="Enter phone number..." />
                             </Form.Item>
                         </Col>
 
@@ -759,11 +758,13 @@ const EditEvent = ({
             <AddVenue
                 openVenueAdd={openVenueAdd}
                 setOpenVenueAdd={setOpenVenueAdd}
+                eventComp={true}
             />
 
             <AddArtist
                 openEdit={openArtistAdd}
                 setopenEdit={setOpenArtistAdd}
+                eventComp={true}
             />
 
         </Drawer>

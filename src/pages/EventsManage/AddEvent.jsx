@@ -3,24 +3,25 @@ import { Drawer, Form, Space, Select, Row, Col, Input, Checkbox, DatePicker, Inp
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { ButtonElm } from '../../components';
 import dayjs from 'dayjs';
-import { useEventCategoryApi, useVenueDropApi } from '../../apis/dropdownApi';
-import { useAddEventApi, useGetEventApi } from '../../apis/eventManageApi';
+import { useArtistDropApi, useEventCategoryApi, useVenueDropApi } from '../../apis/dropdownApi';
+import { useAddEventApi } from '../../apis/eventManageApi';
 import "react-quill/dist/quill.snow.css";
 import Editor from '../../components/Editor';
 import AddVenue from './AddVenue';
-import { useArtistApi } from '../../apis/artistApi';
 import { EyeOutlined } from '@ant-design/icons';
 import { useUploadArtist } from '../../apis/filesApi';
 import { useAddTicketApi } from '../../apis/ticketManageApi';
 import AddTicketsForEvent from './AddTicketsForEvent';
 import AddArtist from '../ArtistsManage/AddAritst';
 import { sKey } from './EventsManage';
+import { useQueryClient } from '@tanstack/react-query';
 
 const { Text } = Typography;
 
 const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
 
     const [form] = Form.useForm();
+    const queryClient = useQueryClient();
 
     const {
         token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary },
@@ -63,8 +64,8 @@ const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
 
 
     /**Artist******************************************************************* */
-    const { data } = useArtistApi(openAdd) || {};
-    const artistData = data?.data;
+    const { data } = useArtistDropApi(openAdd) || {};
+    const artistData = data;
 
     const artistOptions = artistData?.map(val => ({
         label: val.name,
@@ -76,10 +77,6 @@ const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
     const { reset: resetTickets } = useAddTicketApi();
     const { mutate: addMutate, isPending } = useAddEventApi();
     const { mutate: uploadMutate, reset: uploadReset, isPending: isUploading } = useUploadArtist();
-    const { refetch } = useGetEventApi({
-        status: sKey.Ongoing,
-        page: 1
-    }) || {};
 
     const [fileList, setFileList] = useState([]);
 
@@ -104,11 +101,14 @@ const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
         };
 
         addMutate(formattedValues, {
-            onSuccess: () => {
+            onSuccess: async () => {
                 setSearchKey(sKey.Ongoing)
-                refetch();
                 onClose();
                 setTicketList([]);
+                await queryClient.invalidateQueries({
+                    queryKey: ['getEventApi']
+                })
+
             }
         });
     };
@@ -154,7 +154,7 @@ const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
     }
 
     const handleAritstView = (valId) => {
-        const matchingArtists = valId.map(id => artistData.find(artist => artist.id === id));
+        const matchingArtists = valId.map(id => artistData?.find(artist => artist.id === id));
         setMatchingArtists(matchingArtists);
     }
 
@@ -513,7 +513,7 @@ const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
                                 label="Venue Contact Phone"
                                 name="contact_phone"
                             >
-                                <InputNumber readOnly={true} className="w-full" placeholder="Enter phone number..." />
+                                <Input type="tel" className="w-full" placeholder="Enter phone number..." />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -594,7 +594,7 @@ const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
                                 name="phone"
                                 rules={[{ required: true, message: 'Please enter the organizer contact number' }]}
                             >
-                                <InputNumber className="w-full" placeholder="Enter contact number..." />
+                                <Input type="tel" className="w-full" placeholder="Enter phone number..." />
                             </Form.Item>
                         </Col>
 
@@ -682,11 +682,13 @@ const AddEvent = ({ openAdd, setOpenAdd, setSearchKey }) => {
             <AddVenue
                 openVenueAdd={openVenueAdd}
                 setOpenVenueAdd={setOpenVenueAdd}
+                eventComp={true}
             />
 
             <AddArtist
                 openAdd={openArtistAdd}
                 setOpenAdd={setOpenArtistAdd}
+                eventComp={true}
             />
 
         </Drawer>

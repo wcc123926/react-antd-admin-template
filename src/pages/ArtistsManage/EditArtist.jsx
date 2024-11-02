@@ -3,7 +3,8 @@ import { Drawer, Form, Space, Select, Row, Col, Input, Upload, Button, theme } f
 import { UploadOutlined } from '@ant-design/icons';
 import { ButtonElm } from '../../components';
 import Editor from '../../components/Editor';
-import { useArtistApi, useEditArtistApi } from '../../apis/artistApi';
+import { useEditArtistApi } from '../../apis/artistApi';
+import { useQueryClient } from '@tanstack/react-query';
 
 
 const EditArtist = ({
@@ -14,19 +15,17 @@ const EditArtist = ({
 }) => {
 
     const [form] = Form.useForm();
+    const queryClient = useQueryClient();
 
     const {
         token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary },
     } = theme.useToken();
 
     const { mutate: editMutate, isPending } = useEditArtistApi();
-    const { refetch } = useArtistApi();
-
 
     const onEditFinish = (data) => {
         const { name, detail, status, image } = data;
 
-        console.log(image?.file, 'this is image file')
         const formData = new FormData();
         image?.file && formData.append('image', image.file);
         formData.append('name', name);
@@ -34,9 +33,11 @@ const EditArtist = ({
         formData.append('status', status);
 
         editMutate({ id: selected.id, formData }, {
-            onSuccess: () => {
+            onSuccess: async () => {
                 onClose();
-                refetch();
+                await queryClient.invalidateQueries({
+                    queryKey: ['artistApi']
+                });
             }
         })
     };

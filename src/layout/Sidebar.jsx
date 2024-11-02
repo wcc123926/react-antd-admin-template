@@ -1,52 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Divider, Drawer, Layout, Menu, Space, Switch, theme } from 'antd';
+import { Button, Divider, Drawer, Layout, Menu, Space, Switch, theme, Tooltip, Typography } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ButtonElm, OverlayLoading } from '../components';
 import { useLogOut } from '../apis/authApi';
 import { menuCollapse, themeData } from '../redux/storage/action';
 import { logoImg, logoMini } from '../assets';
-import { IoSettingsOutline } from "react-icons/io5";
+import { IoSettingsOutline, IoHomeSharp } from "react-icons/io5";
 import {
     MenuFoldOutlined,
     MenuUnfoldOutlined,
 } from '@ant-design/icons';
-import { IoHomeSharp } from "react-icons/io5";
-import { FaTicketSimple } from "react-icons/fa6";
-import { FaScrewdriverWrench } from "react-icons/fa6";
+import { FaTicketSimple, FaLocationDot, FaScrewdriverWrench } from "react-icons/fa6";
 import { PiListChecks } from "react-icons/pi";
 import { FaBell } from "react-icons/fa";
 import { GoPersonFill } from "react-icons/go";
 import { BiSupport } from "react-icons/bi";
 import { FiLogOut } from "react-icons/fi";
-import Title from 'antd/es/typography/Title';
+import { GrResources } from "react-icons/gr";
 
 
+const { Title } = Typography;
 const { Header, Content, Footer, Sider } = Layout;
 
-
-function getItem(label, key, icon, children) {
-    return {
-        key,
-        icon,
-        children,
-        label,
-    };
-}
-
-const items = [
-    getItem('Dashboard', '/', <IoHomeSharp />),
-    getItem('Events Management', '/events-management', <PiListChecks />),
-    getItem('Tickets Management', '/tickets-management', <FaTicketSimple />),
-    getItem('Mass Notification', 'sub1', <FaBell />, [
-        getItem('Options', '/mass-notification/options'),
-    ]),
-    getItem('Artists Management', '/artists-management', <GoPersonFill />),
-    getItem('Support', '/support', <BiSupport />),
-    getItem('Settings', 'subSetting', <FaScrewdriverWrench />, [
-        getItem('Profile', '/settings/profile', <FaScrewdriverWrench />),
-    ]),
-];
 
 const Sidebar = () => {
 
@@ -62,7 +38,6 @@ const Sidebar = () => {
             boxShadowSecondary
         }
     } = theme.useToken();
-
 
     const lightTheme = useSelector((state) => state.storageReducer.lightTheme);
 
@@ -83,12 +58,45 @@ const Sidebar = () => {
     });
 
     const collapsed = useSelector((state) => state.storageReducer.collapse);
-    // const [collapsed, setCollapsed] = useState(false);
     const [open, setOpen] = useState(false)
 
     const handleOpenDrawer = () => {
         setOpen(true)
     }
+
+
+    function getItem(label, key, icon, children) {
+        return {
+            key,
+            icon,
+            children,
+            label: (
+                <Tooltip title={collapsed ? '' : label} placement="right">
+                    {label}
+                </Tooltip>
+            ),
+        };
+    }
+
+
+    const items = [
+        getItem('Dashboard', '/', <IoHomeSharp />),
+        getItem('Events Management', '/events-management', <PiListChecks />),
+        getItem('Resources Management', 'resources-management', <GrResources />, [
+            getItem('Tickets Management', '/tickets-management', <FaTicketSimple />),
+            getItem('Venue Management', '/venue-management', <FaLocationDot />)
+        ]),
+        getItem('Mass Notification', 'sub1', <FaBell />, [
+            getItem('Options', '/mass-notification/options'),
+        ]),
+        getItem('Artists Management', '/artists-management', <GoPersonFill />),
+        getItem('Support', '/support', <BiSupport />),
+        getItem('Settings', 'subSetting', <FaScrewdriverWrench />, [
+            getItem('Profile', '/settings/profile', <FaScrewdriverWrench />),
+        ]),
+    ];
+
+
 
     const handleMenuClick = ({ key }) => {
         setSelectedKey(key);
@@ -99,6 +107,8 @@ const Sidebar = () => {
     const siderStyle = {
         overflow: 'auto',
         height: '100vh',
+        position: 'sticky',
+        top: 0,
         scrollbarWidth: 'thin',
         boxShadow: boxShadowSecondary,
         borderRadius: borderRadiusLG,
@@ -106,7 +116,6 @@ const Sidebar = () => {
 
     const layoutStyle = {
         overflow: 'auto',
-        height: '100vh',
         scrollbarWidth: 'thin',
     };
 
@@ -115,9 +124,11 @@ const Sidebar = () => {
             {(isPending) &&
                 <OverlayLoading />
             }
+
+
             <Layout>
                 <Sider
-                    width={210}
+                    width={230}
                     style={siderStyle}
                     collapsible
                     collapsed={collapsed}
@@ -146,33 +157,36 @@ const Sidebar = () => {
                         className='full-height'
                     />
                 </Sider>
-                <Layout style={layoutStyle}>
-                    <div>
-                        <Header
-                            className={`${navStick ? "sticky top-3" : ""} z-20 mx-7 mb-3 mt-3 pl-0 pr-4 flex justify-between items-center`}
+
+
+                <Layout className='flex-grow'>
+                    <Header
+                        className={`${navStick ? 'sticky top-3' : ""} z-20 mx-7 mb-3 mt-3 pl-0 pr-4 flex justify-between items-center`}
+                        style={{
+                            background: colorBgContainer,
+                            boxShadow: boxShadow,
+                            borderRadius: borderRadiusLG,
+                        }}
+                    >
+                        <Button
+                            type="text"
+                            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                            onClick={() => dispatch(menuCollapse(!collapsed))}
                             style={{
-                                background: colorBgContainer,
-                                boxShadow: boxShadow,
-                                borderRadius: borderRadiusLG,
+                                fontSize: '16px',
+                                width: 64,
+                                height: 64,
                             }}
-                        >
-                            <Button
-                                type="text"
-                                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                                onClick={() => dispatch(menuCollapse(!collapsed))}
-                                style={{
-                                    fontSize: '16px',
-                                    width: 64,
-                                    height: 64,
-                                }}
-                            />
-                            <ButtonElm
-                                type={"text"}
-                                variants={{ color: "none", class: "p-1" }}
-                                onClick={handleOpenDrawer}
-                            ><IoSettingsOutline size={20} />
-                            </ButtonElm>
-                        </Header>
+                        />
+                        <ButtonElm
+                            type={"text"}
+                            variants={{ color: "none", class: "p-1" }}
+                            onClick={handleOpenDrawer}
+                        ><IoSettingsOutline size={20} />
+                        </ButtonElm>
+                    </Header>
+
+                    <Layout style={layoutStyle}>
 
                         <Layout
                             className='mx-7 bg-transparent hover:bgno'
@@ -188,7 +202,9 @@ const Sidebar = () => {
                         <Footer className='text-center bg-transparent' >
                             Ola Ticket 2024 © AusnepIT Solutions.
                         </Footer>
-                    </div>
+                        {/* </div> */}
+                    </Layout>
+
                 </Layout>
 
             </Layout>

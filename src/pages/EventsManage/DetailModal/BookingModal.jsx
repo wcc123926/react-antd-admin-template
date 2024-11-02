@@ -1,13 +1,32 @@
-import React from 'react';
-import { Layout, Space, Tag, theme, Typography } from 'antd';
+import React, { useState } from 'react';
+import { Image, Layout, Space, theme, Tooltip, Typography } from 'antd';
 import { CustomTable } from '../../../components';
-import { noData, upperFirst } from '../../../utils/helpers';
+import { noData } from '../../../utils/helpers';
+import { EyeOutlined } from '@ant-design/icons';
+import { FcInfo } from 'react-icons/fc';
+import TableModal from '../TableModal';
 
 const { Text } = Typography;
 
 const BookingModal = ({
     dataSource
 }) => {
+
+    const [selected, setSelected] = useState(null)
+
+    const [openView, setOpenView] = useState({
+        open: false,
+        title: null
+    })
+
+    const openDetailModal = ({ title, data }) => {
+        setSelected(data);
+        setOpenView(prev => ({
+            ...prev,
+            title,
+            open: true
+        }));
+    }
 
     const {
         token: {
@@ -18,72 +37,159 @@ const BookingModal = ({
 
     const columns = [
         {
-            title: 'S.N',
+            title: 'Booking Details',
+            align: 'center',
+            children: [
+                {
+                    title: 'ID',
+                    width: 100,
+                    align: "center",
+                    dataIndex: 'id',
+                    sorter: (a, b) => a.id - b.id,
+                    render: (id) => (
+                        <div className='cell-center'>
+                            <Text type='secondary'>#<Text>{id}</Text></Text>
+                        </div>
+                    )
+                },
+                {
+                    title: 'Booking Details',
+                    width: 200,
+                    align: 'center',
+                    key: 'booking_details',
+                    render: (record) => (
+                        <div className='cell-center'>
+                            <div className='flex flex-col gap-0.5 items-center justify-center'>
+                                <Space direction='horizontal'>
+                                    <Text >Booked:</Text>
+                                    <Text >{record?.total_ticket}  <Text type='secondary'>tickets</Text></Text>
+                                </Space>
+                                <Space direction='horizontal'>
+                                    <Text >Attended:</Text>
+                                    <Text >{record?.attended}  <Text type='secondary'>Users</Text></Text>
+                                </Space>
+                            </div>
+                        </div>
+                    ),
+                },
+                {
+                    title: 'Payment Information',
+                    align: 'center',
+                    width: 200,
+                    key: 'payment_info',
+                    render: (record) => (
+                        <div className='cell-center'>
+                            <div className='flex flex-col gap-0.5 items-center justify-center'>
+                                <Space direction='horizontal'>
+                                    <Text >Total Cost:</Text>
+                                    <Text strong>${record?.price?.toFixed(2)}</Text>
+                                </Space>
+                                <Space direction='horizontal'>
+                                    <Text >Discount:</Text>
+                                    <Text strong>${record?.discount_amount?.toFixed(2)} </Text>
+                                </Space>
+                                <Space direction='horizontal'>
+                                    <Text >Paid Amount:</Text>
+                                    <Text strong>${record?.payed_amt?.toFixed(2)}</Text>
+                                </Space>
+                            </div>
+                        </div>
+                    ),
+                },
+                {
+                    title: 'Booking Date',
+                    align: 'center',
+                    width: 200,
+                    key: 'booking_date',
+                    render: (record) => (
+                        <div className='cell-center'>
+                            {record?.date}
+                        </div>
+                    ),
+                }
+            ]
+
+        },
+        {
+            title: 'User Details',
+            align: 'center',
+            children: [
+                {
+                    title: 'User ID',
+                    width: 100,
+                    align: "center",
+                    dataIndex: 'booked_by',
+                    sorter: (a, b) => a.id - b.id,
+                    render: (data) => (<div className='cell-center'>
+                        <Text type='secondary'>#<Text>{data?.user_info?.user_id}</Text></Text>
+                    </div>)
+                },
+                {
+                    title: 'User',
+                    width: 300,
+                    align: "center",
+                    dataIndex: 'booked_by',
+                    render: (data) => (
+                        <div className='mx-auto w-full flex justify-between items-center h-full gap-3'>
+                            {data?.image_url ? (
+                                <div className='ml-2 w-14 flex-shrink-0'>
+                                    <Image
+                                        visible={false}
+                                        src={data?.image_url}
+                                        alt='Event'
+                                        className='w-full aspect-square rounded object-cover object-top'
+                                        preview={{ mask: <EyeOutlined /> }}
+                                    />
+                                </div>
+                            ) : null}
+                            <div className='flex-grow text-start flex flex-col gap-0.5 items-start justify-center'>
+                                <Text strong>{data?.name}</Text>
+                                <Text type="secondary">{data?.email}</Text>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    title: 'Address',
+                    align: 'center',
+                    dataIndex: 'booked_by',
+                    key: 'booked_by',
+                    width: 300,
+                    render: (data) => (
+                        <div className='cell-center mx-auto w-fit'>
+                            <div className='flex flex-col gap-0.5 items-center justify-center'>
+                                <Text strong>{data?.user_info?.address}</Text>
+                                <Text type="secondary">{data?.user_info?.phone}</Text>
+                            </div>
+                        </div>
+                    ),
+                },
+            ]
+        },
+        {
+            title: 'Tickets',
             width: 100,
-            dataIndex: 'id',
-            sorter: (a, b) => a.id - b.id,
-            render: (text) => (<div className='cell-center'>
-                <Text type='secondary'>#<Text>{text}</Text></Text>
-            </div>)
-        },
-        {
-            title: 'Price (AUD)',
-            width: 120,
-            dataIndex: 'price',
-            sorter: (a, b) => a.price - b.price,
-            render: (price, data) => (
-                <div className='cell-center'>
-                    {data.type === "free" ? (
-                        <Tag color='green'>{data.type && upperFirst(data.type)}</Tag>
-                    ) : (
-                        <Space direction='horizontal'>
-                            <Text strong>${price}</Text>
-                            <Text type='secondary'>per ticket</Text>
-                        </Space>
-                    )}
-                </div>
-            )
-        },
-        {
-            title: 'Ticket Availability',
-            width: 220,
+            align: "center",
+            dataIndex: 'ticket_info',
             render: (data) => (
                 <div className='cell-center'>
-                    <Space className='mr-auto ml-8 w-full text-start' direction='vertical'>
-                        <Space direction='horizontal'>
-                            <Text >Remaining:</Text>
-                            <Text >{data.remaining}  <Text type='secondary'>tickets</Text></Text>
-                        </Space>
-                        <Space direction='horizontal'>
-                            <Text >Total Tickets:</Text>
-                            <Text >{data.total} <Text type='secondary'>tickets</Text></Text>
-                        </Space>
-                    </Space>
-                </div>
-            )
-        },
-        {
-            title: 'Booked',
-            width: 120,
-            dataIndex: 'booked',
-            sorter: (a, b) => a.booked - b.booked,
-            render: (data) => (
-                <div className='cell-center'>
-                    {data ? (
-                        <Text >{data} <Text type='secondary'>tickets</Text></Text>
-                    ) : (
-                        noData(data)
-                    )}
+                    {data?.length ? (
+                        <Tooltip title={"View"}>
+                            <FcInfo
+                                size={20}
+                                onClick={() => openDetailModal({
+                                    title: "Tickets",
+                                    data: data?.map((val => val.ticket_info))
+                                })}
+                                className='cursor-pointer duration-300'
+                            />
+                        </Tooltip>
+                    ) : (noData())}
                 </div>
             ),
         },
-        {
-            title: 'Package',
-            // width: 100,
-            dataIndex: ['kind_info', 'title'],
-            render: (text) => <div className='cell-center'>{noData(text)}</div>,
-        },
     ];
+
 
     return (
         <>
@@ -97,13 +203,22 @@ const BookingModal = ({
                     <CustomTable
                         columns={columns}
                         dataSource={dataSource}
-                        scroll={{ x: 5 * 150, y: 69 * 10 }}
+                        scroll={{ x: 8 * 150, y: 69 * 10 }}
                         pagination={false}
                         expandable={false}
                         style={{ width: 5 * 150 }}
+                        bordered
                     />
                 </div>
             </Layout>
+
+            <TableModal
+                title={openView.title}
+                open={openView.open}
+                setOpen={setOpenView}
+                selected={selected}
+                setSelected={setSelected}
+            />
         </>
     );
 };
@@ -117,7 +232,7 @@ export default BookingModal;
  * 
  *  But if following response approach, 
  *   - we get clone users.
- *   - why not merge same users's data and we stack all tickets bought by them in user's property
+ *   - why not merge same users's data and we stack all tickets bought by them in user's object property
  * 
  * 
  * 

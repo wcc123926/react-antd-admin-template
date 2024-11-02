@@ -13,7 +13,7 @@ const CustomTable = ({
   loading,
   //pagination
   pageExist = true,
-  totalEvents,
+  totalData,
   lastPage,
   currentPage,
   setCurrentPage,
@@ -35,7 +35,10 @@ const CustomTable = ({
           }))}
           size="small"
           virtual
-          scroll={scroll}
+          scroll={{
+            ...scroll,
+            y: '100vh'
+          }}
           dataSource={dataSource}
           rowKey={rowKey}
           pagination={pageExist ? {
@@ -43,14 +46,13 @@ const CustomTable = ({
             position: ['bottomCenter'],
             showSizeChanger: true,
             current: currentPage,
-            total: totalEvents,
+            total: totalData,
             pageSize: pageSize,
             onChange: (page, pageSize) => {
               setPageSize(pageSize);
               setCurrentPage(page);
             },
           } : false}
-
           expandable={expandable}
           {...rest}
         />

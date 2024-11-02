@@ -50,7 +50,7 @@ const delEventApi = async (id) => {
     return response.data;
 };
 
-export const useDelVenueApi = () => {
+export const useDelEventApi = () => {
 
     return useMutation({
         mutationFn: delEventApi,
@@ -101,7 +101,7 @@ const getEventApi = async (params) => {
     return response.data?.data;
 };
 
-export const useGetEventApi = (props) => {
+export const useGetEventApi = (props = { pageSize: 12, page: 1, status: 'ongoing' }) => {
     const { pageSize = 12, page = 1, status = 'ongoing' } = props;
 
     return useQuery({

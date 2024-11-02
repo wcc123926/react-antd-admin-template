@@ -51,19 +51,22 @@ export const useEditArtistApi = () => {
 };
 /*********************************************** ***********************************************/
 
-const artistApi = async () => {
+const artistApi = async (params) => {
     const url = `/manager/artists`;
-    const response = await axiosInstance.get(url);
-    return response.data;
+    const response = await axiosInstance.get(url, { params });
+    return response.data?.data;
 };
 
-export const useArtistApi = (trigger) => {
+export const useArtistApi = (props = { pageSize: 12, page: 1 }) => {
+    const { pageSize, page } = props;
+
     return useQuery({
-        queryFn: () => artistApi(),
-        queryKey: ["artistApi"],
-        enabled: !!trigger
-    })
+        queryFn: () => artistApi(props),
+        queryKey: ["artistApi", page, pageSize],
+        enabled: !!pageSize && !!page,
+    });
 };
+
 
 /*********************************************** ***********************************************/
 
@@ -78,7 +81,6 @@ export const useDelArtistApi = () => {
     return useMutation({
         mutationFn: delArtistApi,
         onSuccess: (data) => {
-            console.log(data, 'del data')
             showMessage('success', "Artist deleted successfully!");
         },
         onError: (err) => {

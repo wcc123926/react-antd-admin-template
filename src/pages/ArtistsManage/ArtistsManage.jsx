@@ -8,6 +8,7 @@ import { CiEdit } from 'react-icons/ci';
 import { MdDeleteOutline } from 'react-icons/md';
 import EditArtist from './EditArtist';
 import AddArtist from './AddAritst';
+import { useQueryClient } from '@tanstack/react-query';
 
 const { Text } = Typography;
 const { Search } = Input;
@@ -15,10 +16,15 @@ const { Search } = Input;
 
 const ArtistsManage = () => {
 
+    const queryClient = useQueryClient();
+
     const [openAdd, setOpenAdd] = useState(false)
     const [openEdit, setOpenEdit] = useState(false)
     const [searchVal, setSearchVal] = useState("")
     const [selected, setSelected] = useState(null)
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(12)
 
     const {
         token: {
@@ -31,10 +37,16 @@ const ArtistsManage = () => {
 
     const { mutate: delMutate } = useDelArtistApi();
 
-    const { data, isPending, refetch } = useArtistApi(true) || {};
+    const eventParams = {
+        pageSize: pageSize,
+        page: currentPage,
+    }
+
+    const { data, isPending } = useArtistApi(eventParams) || {};
 
     const artistData = data?.data;
-
+    const totalData = data?.total;
+    const lastPage = data?.last_page;
 
     const displayData = useMemo(() => {
         return artistData?.filter((data) => {
@@ -67,7 +79,11 @@ const ArtistsManage = () => {
 
     const handleDelete = (id) => {
         delMutate(id, {
-            onSuccess: () => { refetch() }
+            onSuccess: async () => {
+                await queryClient.invalidateQueries({
+                    queryKey: ['artistApi']
+                });
+            }
         });
     }
 
@@ -229,7 +245,12 @@ const ArtistsManage = () => {
                                 </div>
                             ),
                         }}
-                        pageExist={false}
+                        totalData={totalData}
+                        lastPage={lastPage}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        pageSize={pageSize}
+                        setPageSize={setPageSize}
                     />
                     {/* <Table
                         columns={columns}

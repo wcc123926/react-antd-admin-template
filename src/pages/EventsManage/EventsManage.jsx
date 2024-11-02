@@ -4,13 +4,14 @@ import { ButtonElm, CustomTable } from '../../components';
 import AddEvent from './AddEvent';
 import { EyeOutlined } from '@ant-design/icons';
 import TableModal from './TableModal';
-import { useDelVenueApi, useGetEventApi } from '../../apis/eventManageApi';
+import { useDelEventApi, useGetEventApi } from '../../apis/eventManageApi';
 import dayjs from 'dayjs';
 import { FcInfo } from "react-icons/fc";
 import { highlightText, noData } from '../../utils/helpers';
 import { MdDeleteOutline } from "react-icons/md";
 import { CiEdit } from "react-icons/ci";
 import EditEvent from './EditEvent';
+import { useQueryClient } from '@tanstack/react-query';
 
 const { Text, Title } = Typography;
 const { Search } = Input;
@@ -30,6 +31,8 @@ export const tbMdlKey = {
 
 const EventsManage = () => {
 
+    const queryClient = useQueryClient();
+
     const {
         token: { colorBgContainer, colorText, borderRadiusLG, boxShadow },
     } = theme.useToken();
@@ -45,22 +48,26 @@ const EventsManage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(12)
 
-    const { mutate: delMutate } = useDelVenueApi();
+    const { mutate: delMutate } = useDelEventApi();
 
     const eventParams = {
         pageSize: pageSize,
         page: currentPage,
         status: searchKey,
     }
-    const { data, isPending, refetch } = useGetEventApi(eventParams) || {};
+    const { data, isPending } = useGetEventApi(eventParams) || {};
 
     const eventData = data?.data;
-    const totalEvents = data?.total;
+    const totalData = data?.total;
     const lastPage = data?.last_page;
 
     const handleDelete = (id) => {
         delMutate(id, {
-            onSuccess: () => { refetch() }
+            onSuccess: async () => {
+                await queryClient.invalidateQueries({
+                    queryKey: ['getEventApi']
+                });
+            }
         });
     }
 
@@ -350,7 +357,7 @@ const EventsManage = () => {
             render: (data) => (
                 <div className='cell-center'>
                     <Space size={'small'}>
-                        {searchKey !== sKey.pending ? (
+                        {searchKey !== sKey.Completed ? (
                             <>
                                 <Tooltip title="Edit">
                                     <ButtonElm
@@ -456,7 +463,7 @@ const EventsManage = () => {
                                 </div>
                             ),
                         }}
-                        totalEvents={totalEvents}
+                        totalData={totalData}
                         lastPage={lastPage}
                         currentPage={currentPage}
                         setCurrentPage={setCurrentPage}

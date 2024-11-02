@@ -13,7 +13,7 @@ export const useAddTicketApi = () => {
     return useMutation({
         mutationFn: addTicketApi,
         onSuccess: (data) => {
-            showMessage('success', data.message);
+            showMessage('success', "Ticket added successfully!");
         },
         onError: (err) => {
             console.log("ran error")
@@ -32,15 +32,18 @@ export const useAddTicketApi = () => {
  * @param {Params} params - The parameters for the API call.
  * @returns {Promise<Object>} The response data from the API.
  */
-const getTicketApi = async () => {
+const getTicketApi = async (params) => {
     const url = `/manager/ticket`;
-    const response = await axiosInstance.get(url);
-    return response.data;
+    const response = await axiosInstance.get(url, { params });
+    return response.data?.tickets;
 };
 
-export const useGetTicketApi = () => {
+export const useGetTicketApi = (props = { pageSize: 12, page: 1 }) => {
+    const { pageSize, page } = props;
+
     return useQuery({
-        queryFn: () => getTicketApi(),
-        queryKey: ["getTicketApi"],
+        queryFn: () => getTicketApi(props),
+        queryKey: ["getTicketApi", pageSize, page],
+        enabled: !!pageSize && !!page,
     });
 };

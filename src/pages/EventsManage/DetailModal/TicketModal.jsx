@@ -28,7 +28,7 @@ const TicketModal = ({
         },
         {
             title: 'Price (AUD)',
-            width: 120,
+            width: 130,
             dataIndex: 'price',
             sorter: (a, b) => a.price - b.price,
             render: (price, data) => (
@@ -101,6 +101,7 @@ const TicketModal = ({
                         pagination={false}
                         expandable={false}
                         style={{ width: 5 * 150 }}
+                        bordered
                     />
                 </div>
             </Layout>

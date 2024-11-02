@@ -1,28 +1,37 @@
 import React from 'react';
 import { Drawer, Form, Space, Row, Col, Input, InputNumber, theme } from 'antd';
 import { ButtonElm } from '../../components';
-import { useVenueDropApi } from '../../apis/dropdownApi';
 import { useAddVenueApi } from '../../apis/eventManageApi';
 import "react-quill/dist/quill.snow.css";
+import { useQueryClient } from '@tanstack/react-query';
 
 
-const AddVenue = ({ openVenueAdd, setOpenVenueAdd }) => {
+const AddVenue = ({ openVenueAdd, setOpenVenueAdd, eventComp }) => {
 
     const [form] = Form.useForm();
+    const queryClient = useQueryClient();
 
     const {
         token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary },
     } = theme.useToken();
 
     const { mutate: addMutate, isPending } = useAddVenueApi();
-    const { refetch } = useVenueDropApi();
 
     const onAddFinish = (values) => {
         addMutate(values, {
-            onSuccess: () => {
+            onSuccess: async () => {
                 form.resetFields();
                 setOpenVenueAdd(false);
-                refetch()
+                if (eventComp) {
+                    await queryClient.invalidateQueries({
+                        queryKey: ['venueDropApi']
+                    })
+                }
+                else {
+                    await queryClient.invalidateQueries({
+                        queryKey: ['getVenueApi'],
+                    });
+                }
             }
         });
     };
@@ -66,8 +75,13 @@ const AddVenue = ({ openVenueAdd, setOpenVenueAdd }) => {
                 layout="vertical"
                 onFinish={onAddFinish}
                 initialValues={{
-                    category: null,
-                    status: null
+                    venue: null,
+                    address: null,
+                    capacity: null,
+                    contact_name: null,
+                    contact_phone: null,
+                    contact_email: null,
+                    contact_website: null,
                 }}
             >
 
@@ -131,7 +145,7 @@ const AddVenue = ({ openVenueAdd, setOpenVenueAdd }) => {
                                 name="contact_phone"
                                 rules={[{ required: true, message: 'Please enter the contact phone number' }]}
                             >
-                                <InputNumber className="w-full" placeholder="Enter phone number..." />
+                                <Input type="tel" className="w-full" placeholder="Enter phone number..." />
                             </Form.Item>
                         </Col>
                         <Col span={12}>

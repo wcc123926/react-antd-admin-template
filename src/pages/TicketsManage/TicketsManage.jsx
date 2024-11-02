@@ -13,51 +13,29 @@ const TicketsManage = () => {
         token: { colorBgContainer, colorText, borderRadiusLG, boxShadow },
     } = theme.useToken();
 
-    // Sample data
-    const testArr = Array.from({ length: 20 }, (_, index) => ({
-        id: index + index,
-        "total": 20 + index,
-
-        "price": index % 2 === 0 ? 10 + index : null,
-        "type": index % 2 === 0 ? "paid" : "free",
-
-        "web_show": "yes",
-        "kind_id": 10 + index,
-        "remaining": 30 - index,
-        "booked": 2000 + index,
-        "event_id": 198 + index,
-        "created_at": "2024-09-02T04:36:28.000000Z",
-        "updated_at": "2024-09-02T04:36:28.000000Z",
-        "is_printing": null,
-        "printing_ticket_number": null,
-        "printing_ticket_price": null,
-        "prefix": null,
-        "bg_image": null,
-        "paper_setup": null,
-        "kind_info": {
-            "id": 10 + index,
-            "title": "full package",
-            "status": "active",
-            "image": null,
-            "added_by": 1,
-            "created_at": "2022-08-18T18:56:48.000000Z",
-            "updated_at": "2022-08-18T18:56:48.000000Z"
-        }
-    }));
-
-    const { data, isPending } = useGetTicketApi() || {};
-    const dataSource = data?.tickets;
-
     const [openAdd, setOpenAdd] = useState(false)
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+    const [pageSize, setPageSize] = useState(12);
     const [searchText, setSearchText] = useState('');
+
+    const eventParams = {
+        pageSize: pageSize,
+        page: currentPage,
+    }
+
+    const { data, isPending } = useGetTicketApi(eventParams) || {};
+    const dataSource = data?.data;
+    const totalData = data?.total;
+    const lastPage = data?.last_page;
+
+
 
     const columns = [
         {
             title: 'S.N',
             width: 100,
             dataIndex: ['ticket', 'id'],
+            key: 'S.N',
             sorter: (a, b) => a.ticket.id - b.ticket.id,
             render: (text) => (
                 <div className='cell-center'>
@@ -67,8 +45,9 @@ const TicketsManage = () => {
         },
         {
             title: 'Price (AUD)',
-            width: 120,
+            width: 130,
             dataIndex: ['ticket', 'price'],
+            key: 'Price (AUD)',
             sorter: (a, b) => a.ticket.price - b.ticket.price,
             render: (price, data) => (
                 <div className='cell-center'>
@@ -86,6 +65,7 @@ const TicketsManage = () => {
         {
             title: 'Ticket Availability',
             width: 220,
+            key: 'Ticket Availability',
             render: (data) => (
                 <div className='cell-center'>
                     <Space className='mr-auto ml-8 w-full text-start' direction='vertical'>
@@ -105,6 +85,7 @@ const TicketsManage = () => {
             title: 'Booked',
             width: 120,
             dataIndex: ['ticket', 'booked'],
+            key: 'Booked',
             sorter: (a, b) => (a.ticket.booked || 0) - (b.ticket.booked || 0),
             render: (booked) => (
                 <div className='cell-center'>
@@ -119,6 +100,7 @@ const TicketsManage = () => {
         {
             title: 'Package',
             dataIndex: ['ticket', 'kind_info', 'title'],
+            key: 'Package',
             render: (text) => <div className='cell-center'>{noData(text)}</div>,
         },
     ];
@@ -166,9 +148,15 @@ const TicketsManage = () => {
                         columns={columns}
                         dataSource={dataSource}
                         loading={isPending}
+                        rowKey={(record) => record.ticket.id}
                         scroll={{ x: 5 * 150, y: 79 * 10 }}
-                        pageExist={false}
                         bordered
+                        totalData={totalData}
+                        lastPage={lastPage}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        pageSize={pageSize}
+                        setPageSize={setPageSize}
                     />
                 </div>
             </Layout>

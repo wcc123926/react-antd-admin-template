@@ -46,3 +46,17 @@ export const useEventCategoryApi = (trigger) => {
     })
 };
 /*************************************************************************************************** */
+
+const artistDropApi = async () => {
+    const url = `/manager/get-artists`;
+    const response = await axiosInstance.get(url);
+    return response.data?.artists;
+};
+
+export const useArtistDropApi = (trigger) => {
+    return useQuery({
+        queryFn: () => artistDropApi(),
+        queryKey: ["artistDropApi"],
+        enabled: !!trigger
+    })
+};

@@ -3,19 +3,20 @@ import { Drawer, Form, Space, Select, Row, Col, Input, Upload, Button, theme } f
 import { UploadOutlined } from '@ant-design/icons';
 import { ButtonElm } from '../../components';
 import Editor from '../../components/Editor';
-import { useAddArtistApi, useArtistApi } from '../../apis/artistApi';
+import { useAddArtistApi } from '../../apis/artistApi';
+import { useQueryClient } from '@tanstack/react-query';
 
 
-const AddArtist = ({ openAdd, setOpenAdd }) => {
+const AddArtist = ({ openAdd, setOpenAdd, eventComp = false }) => {
 
     const [form] = Form.useForm();
+    const queryClient = useQueryClient();
 
     const {
         token: { colorBgContainer, colorBgContainerSecondary, colorBorderSecondary },
     } = theme.useToken();
 
     const { mutate: addMutate, isPending } = useAddArtistApi();
-    const { refetch } = useArtistApi();
 
     const onAddFinish = ({ name, detail, status, image }) => {
         const formData = new FormData();
@@ -25,9 +26,18 @@ const AddArtist = ({ openAdd, setOpenAdd }) => {
         formData.append('status', status);
 
         addMutate(formData, {
-            onSuccess: () => {
+            onSuccess: async () => {
                 onClose();
-                refetch();
+                if (eventComp) {
+                    await queryClient.invalidateQueries({
+                        queryKey: ['artistDropApi']
+                    })
+                }
+                else {
+                    await queryClient.invalidateQueries({
+                        queryKey: ['artistApi'],
+                    });
+                }
             }
         })
     };
