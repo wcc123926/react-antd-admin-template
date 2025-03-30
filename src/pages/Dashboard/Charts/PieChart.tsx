@@ -1,0 +1,140 @@
+import { useMemo, Suspense } from 'react';
+import { theme } from 'antd';
+import SuspenseLoading from '../../../components/Loading/SuspenseLoading';
+import ChartWrapper from '../../../components/ChartWrapper';
+
+
+export const PieChartCategory = () => {
+    const {
+        token: {
+            colorBgContainer,
+            borderRadius
+        },
+    } = theme.useToken();
+
+    const option = useMemo(() => ({
+        backgroundColor: colorBgContainer,
+        title: {
+            text: 'Product Category Distribution',
+            subtext: 'Sales Distribution by Product Categories',
+            x: 'center',
+        },
+        tooltip: {
+            trigger: 'item',
+            formatter: "{a} <br/>{b} : {c} ({d}%)",
+        },
+        toolbox: {
+            feature: {
+                saveAsImage: {}
+            }
+        },
+        legend: {
+            orient: 'horizontal',
+            left: 'center',
+            bottom: '0',
+            data: [
+                'Smartphones',
+                'Laptops',
+                'Tablets',
+                'Accessories',
+                'Smartwatches',
+                'TVs',
+                'Gaming Consoles'
+            ],
+        },
+        series: [
+            {
+                name: 'Sales',
+                type: 'pie',
+                radius: '55%',
+                center: ['50%', '50%'],
+                data: [
+                    { value: 150, name: 'Smartphones' },
+                    { value: 120, name: 'Laptops' },
+                    { value: 100, name: 'Tablets' },
+                    { value: 200, name: 'Accessories' },
+                    { value: 130, name: 'Smartwatches' },
+                    { value: 90, name: 'TVs' },
+                    { value: 80, name: 'Gaming Consoles' },
+                ],
+                itemStyle: {
+                    borderRadius: borderRadius,
+                    borderWidth: 2,
+                },
+            },
+        ],
+    }), [colorBgContainer, borderRadius]);
+
+
+    return (
+        <Suspense fallback={<SuspenseLoading />}>
+            <ChartWrapper
+                option={option}
+                height='400px'
+            />
+        </Suspense>
+    );
+};
+
+/************************************************************************************************* */
+export const PieChartStatus = () => {
+    const {
+        token: {
+            colorBgContainer,
+            borderRadius
+        },
+    } = theme.useToken();
+
+
+    const statusData = useMemo(() => [
+        { value: 80, name: "Pending" },
+        { value: 150, name: "Shipped" },
+        { value: 300, name: "Delivered" },
+    ], []);
+
+    const option = useMemo(() => ({
+        backgroundColor: colorBgContainer,
+        title: {
+            text: 'Order Status Overview',
+            subtext: 'Distribution of Pending, Shipped, and Delivered Orders',
+            x: 'center',
+        },
+        tooltip: {
+            trigger: 'item',
+            formatter: "{a} <br/>{b} : {c} ({d}%)",
+        },
+        legend: {
+            orient: 'vertical',
+            left: 'left',
+            bottom: '0',
+            data: ["Pending", "Shipped", "Delivered"],
+        },
+        toolbox: {
+            feature: {
+                saveAsImage: {}
+            }
+        },
+        series: [
+            {
+                name: 'Orders',
+                type: 'pie',
+                radius: '55%',
+                center: ['50%', '55%'],
+                data: statusData,
+                itemStyle: {
+                    borderRadius: borderRadius,
+                    borderWidth: 2,
+                },
+            },
+        ],
+    }), [colorBgContainer, borderRadius, statusData]);
+
+    return (
+        <Suspense fallback={<SuspenseLoading />}>
+            <ChartWrapper
+                option={option}
+                height='400px'
+            />
+        </Suspense>
+    );
+};
