@@ -4,12 +4,15 @@ interface StorageState {
     data: unknown;
     lightTheme: boolean;
     collapse: boolean;
+    navStick: boolean;
 }
 
 const initialState: StorageState = {
     data: null,
-    lightTheme: true,
+    lightTheme: localStorage.getItem('theme') === 'light' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches),
     collapse: true,
+    navStick: false
 };
 
 const storageSlice = createSlice({
@@ -24,6 +27,11 @@ const storageSlice = createSlice({
         },
         toggleTheme: (state, action: PayloadAction<boolean>) => {
             state.lightTheme = action.payload;
+            localStorage.setItem('theme', state.lightTheme ? 'light' : 'dark');
+            document.documentElement.classList.toggle('dark', !state.lightTheme);
+        },
+        toggleNavStick: (state, action: PayloadAction<boolean>) => {
+            state.navStick = action.payload;
         }
     }
 });
@@ -32,6 +40,7 @@ export const {
     toggleModal,
     menuCollapse,
     toggleTheme,
+    toggleNavStick
 } = storageSlice.actions;
 
 export default storageSlice.reducer;

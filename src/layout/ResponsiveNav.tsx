@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Divider, Layout, Menu, MenuProps, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { InboxImg, } from '../assets';
 import { IoHomeSharp } from "react-icons/io5";
 import { TbMessageFilled } from "react-icons/tb";
 import { scrollToTop } from '../utils/helpers';
@@ -98,7 +97,7 @@ const ResponsiveNav = () => {
                 style={siderStyle}
                 collapsible
                 collapsed={collapsed}
-                className={`!hidden md:!block ${lightTheme ? "dark:[color-scheme:light]" : "dark:[color-scheme:dark]"} `}
+                className={`!hidden md:!block [color-scheme:light] dark:[color-scheme:dark] `}
                 trigger={null}
                 theme={lightTheme ? "light" : "dark"}
             >
@@ -117,7 +116,7 @@ const ResponsiveNav = () => {
                     <TbMessageFilled
                         className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
                     />
-                    <InboxImg
+                    <TbMessageFilled
                         className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}
                     />
                     {/* <img
@@ -155,7 +154,7 @@ const ResponsiveNav = () => {
                         onClick={handleMenuClick}
                         items={items2}
                         style={{ scrollbarWidth: "thin" }}
-                        className={`justify-center flex-1 items-center !pt-2 max-w-screen kokoko ${lightTheme ? "dark:![color-scheme:light]" : "dark:![color-scheme:dark]"}`}
+                        className={`justify-center flex-1 items-center !pt-2 max-w-screen kokoko [color-scheme:light] dark:[color-scheme:dark] `}
                     />
                 </nav>
             </Layout>
@@ -165,4 +164,3 @@ const ResponsiveNav = () => {
 };
 
 export default ResponsiveNav;
-

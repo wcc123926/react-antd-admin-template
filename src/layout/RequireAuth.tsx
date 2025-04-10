@@ -1,18 +1,28 @@
+import { Suspense } from "react";
 import { useLocation, Navigate, Outlet } from "react-router-dom"
+import SuspenseLoading from "../components/Loading/SuspenseLoading";
+// import useAuth from "../hooks/useAuth";
 // import Cookies from "js-cookie";
 
 
 const RequireAuth = () => {
 
-    const location = useLocation()
-    const accessToken = true
-    // const accessToken = Cookies.get("access_token_manager") ?? false
+    const location = useLocation();
+    // const [isAuthenticated] = useAuth();
+    const isAuthenticated = true;
+
+    if (isAuthenticated === null) {
+        return <SuspenseLoading className="h-screen" />;
+    }
+
+    if (!isAuthenticated) {
+        return <Navigate to="/auth/login" state={{ from: location.pathname }} replace />;
+    }
 
     return (
-        accessToken ?
+        <Suspense fallback={<SuspenseLoading className="h-screen" />}>
             <Outlet />
-            :
-            <Navigate to="/login" state={{ from: location.pathname }} replace />
-    )
+        </Suspense>
+    );
 }
 export default RequireAuth

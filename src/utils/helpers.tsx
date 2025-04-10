@@ -1,3 +1,4 @@
+import { AuthError } from "@supabase/supabase-js";
 import { message, Typography } from "antd";
 import dayjs from "dayjs";
 const { Text } = Typography;
@@ -7,7 +8,7 @@ export const scrollToTop = () => {
     window.scrollTo({
         top: 0,
         left: 0,
-        behavior: 'smooth',
+        behavior: 'smooth'
     });
 }
 
@@ -30,15 +31,42 @@ export const showMessage = ({ type, msg }: MessageType) => {
     }
 };
 
-type ErrorResponse = {
-    response?: {
-        data?: {
-            message?: string;
-        };
-    };
-};
-export const handleError = (error: ErrorResponse) => {
-    const message = error?.response?.data?.message || 'An error occurred. Please try again.';
+interface QueryFnError {
+    error: unknown; // Use unknown initially for type safety
+}
+
+export const handleError = (errorResponse: unknown) => {
+    let message = 'An unknown error occurred. Please try again.';
+
+    // Check if the received errorResponse has the expected { error: ... } structure
+    if (
+        typeof errorResponse === 'object' &&
+        errorResponse !== null &&
+        'error' in errorResponse
+    ) {
+        const actualError = (errorResponse as QueryFnError).error;
+
+        // Check if the actualError is an instance of AuthError or has a message property
+        if (actualError instanceof AuthError) {
+            // It's specifically a Supabase AuthError
+            message = actualError.message;
+        } else if (
+            typeof actualError === 'object' &&
+            actualError !== null &&
+            'message' in actualError &&
+            typeof (actualError as { message: unknown }).message === 'string'
+        ) {
+            // It might be some other error object with a message property
+            message = (actualError as { message: string }).message;
+        } else if (actualError instanceof Error) {
+            // Fallback for generic Error instances
+            message = actualError.message;
+        }
+    } else if (errorResponse instanceof Error) {
+        // Handle cases where the error caught might not be the queryFn structure
+        message = errorResponse.message;
+    }
+
     showMessage({ type: "error", msg: message });
 };
 

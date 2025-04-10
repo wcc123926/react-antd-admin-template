@@ -1,5 +1,21 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #F5F5F5;
+    margin: 0 auto;
+}
+
+@theme {
+    --color-colorLink: var(--colorLink);
+    --color-colorPrimary: var(--colorPrimary);
+    --color-colorBgLayout: var(--colorBgLayout);
+    --color-colorBgContainer: var(--colorBgContainer);
 }
