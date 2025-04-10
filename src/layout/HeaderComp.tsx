@@ -6,15 +6,15 @@ import {
 } from '@ant-design/icons';
 import { FiLogOut } from "react-icons/fi";
 import { IoSettingsOutline } from 'react-icons/io5'
-import { Avatar, Badge, Drawer, FloatButton, Layout, List, Skeleton, Space, Switch, theme, Tooltip, Typography } from 'antd'
+import { Avatar, Badge, Drawer, FloatButton, Layout, List, message, Skeleton, Space, Switch, theme, Tooltip, Typography } from 'antd'
 import { useAppDispatch, useAppSelector } from '../redux/store';
-import { menuCollapse, toggleTheme } from '../redux/slices/storageSlice';
-import { SetStateAction, Suspense, useEffect, useRef, useState } from 'react';
+import { menuCollapse, toggleTheme, updateLatestNotification } from '../redux/slices/storageSlice';
+import { SetStateAction, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { TbMessageFilled } from 'react-icons/tb';
 import { FaBell } from "react-icons/fa";
 import { ButtonElm } from '../components/Button/ButtonElm';
 import SuspenseLoading from '../components/Loading/SuspenseLoading';
-import { NotificationType, useGetNotification } from '../apis/siteDataApi';
+import { notificationPageSize, NotificationType, useGetNotification } from '../apis/siteDataApi';
 import dayjs from 'dayjs';
 import advancedFormat from 'dayjs/plugin/advancedFormat'
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -29,7 +29,7 @@ dayjs.updateLocale('en', {
     relativeTime: {
         future: 'in %s',
         past: '%s',
-        s: 'sec',  // seconds
+        s: '%d sec',  // seconds
         m: '1 min',  // a minute
         mm: '%d min',  // minutes
         h: '1 hr',  // an hour
@@ -216,73 +216,53 @@ const SettingDrawer: React.FC<SettingDrawerProps> = ({
 
 const Notification = () => {
 
-    const { data } = useGetNotification({
-        pageParams: {
-            page: 1,
-            pageSize: 10
-        }
-    });
-    const notifications = data?.pages.flatMap((page) => page.data) || [];
+    const dispatch = useAppDispatch();
 
     const [openNotifications, setOpenNotifications] = useState(false);
 
+    const { data } = useGetNotification({
+        pageParams: {
+            page: 0,
+        }
+    });
+    const notifications = useMemo(() => data?.pages.flatMap((page) => page.data) || [], [data]);
+    const latestNotify = useAppSelector(state => state.storageSlice.latestNotification);
+    /**
+     * keep track of the time and id of the latest notification seen by the user in local
+     * since the data array is sorted with time, track the unread ones from data[0] to data[id]
+     * which will be the count. once the notification icon is clicked,
+     * reset the count, update latest notification's time and id with data[0]
+     * 
+     * the total data fetched per run is 25; with overflow as 24;
+     * thus, the max possible seaerch steps is 25 if latestNotify is null so no need for binary search
+     */
+    const count = useMemo(() => {
+        let count = 0;
+        if (!latestNotify.id && !latestNotify.time) {
+            for (let i = 0; i < notifications.length; i++) {
+                if (!notifications[i].isRead) { count++ }
+            }
+        } else {
+            for (let i = 0; i < notifications.length; i++) {
+                if (notifications[i].id === latestNotify.id) { break; }
+                if (!notifications[i].isRead) { count++; }
+            }
+        }
+        return count;
+    }, [latestNotify.id, latestNotify.time, notifications]);
+
+
+
     const onOpen = () => {
         setOpenNotifications(true);
+        dispatch(updateLatestNotification({
+            id: notifications[0].id,
+            time: notifications[0].lastActive
+        }));
     };
 
     return (
         <>
-            {/* <Dropdown
-                trigger={['click']}
-                dropdownRender={() => (
-                    <div
-                        style={{
-                            boxShadow: boxShadowSecondary,
-                            backgroundColor: colorBgContainer,
-                            borderColor: colorBorder
-                        }}
-                        className='rounded-xl border overflow-hidden'
-                    >
-                        <List
-                            style={{ scrollbarWidth: "thin" }}
-                            dataSource={notifications}
-                            itemLayout="horizontal"
-                            loading={isPending}
-                            renderItem={(item) => (
-                                <List.Item
-                                    onClick={() => handleNotificationClick(item)}
-                                    style={{ padding: '0.5rem 1rem' }}
-                                    className={`!flex cursor-pointer py w-80 hover:bg-colorPrimary/10  duration-200`}
-                                >
-                                    <Skeleton avatar title={false} loading={isPending} active>
-                                        <List.Item.Meta
-                                            avatar={
-                                                <div className="relative">
-                                                    <Avatar size={45} src={'https://i.pravatar.cc/300?img=40'} alt={"notificatoin"} />
-                                                </div>
-                                            }
-                                            title={<span className="font-medium line-clamp-1">{item.title}</span>}
-                                            description={<span className="line-clamp-1">{dayjs(item.lastActive).fromNow()} ago</span>}
-                                        />
-                                    </Skeleton>
-                                </List.Item>
-                            )}
-                        />
-                    </div>
-                )}
-            >
-                <ButtonElm
-                    className='hover:!bg-transparent'
-                    type={"text"}
-                    aria-label='Notifications'
-                    title='Notifications'
-                >
-                    <Badge count={notifications.length} overflowCount={99}>
-                        <FaBell size={20} />
-                    </Badge>
-                </ButtonElm>
-            </Dropdown> */}
-
             <ButtonElm
                 onClick={onOpen}
                 className='hover:!bg-transparent'
@@ -290,7 +270,7 @@ const Notification = () => {
                 aria-label='Notifications'
                 title='Notifications'
             >
-                <Badge count={notifications.length} overflowCount={99}>
+                <Badge count={count} overflowCount={notificationPageSize - 1}>
                     <FaBell size={20} />
                 </Badge>
             </ButtonElm>
@@ -329,14 +309,14 @@ const NotificationDrawer: React.FC<NotificationDrawer> = ({
         isPending
     } = useGetNotification({
         pageParams: {
-            page: 1,
-            pageSize: 10
+            page: 0,
         }
     });
     const notifications = data?.pages.flatMap((page) => page.data) || [];
 
     const handleNotificationClick = (notification: NotificationType) => {
         console.log('Notification clicked:', notification);
+        message.info("Mewo!")
     };
 
     const onClose = () => {
@@ -380,7 +360,7 @@ const NotificationDrawer: React.FC<NotificationDrawer> = ({
                     <List.Item
                         onClick={() => handleNotificationClick(item)}
                         style={{ padding: '0.5rem 1rem' }}
-                        className={` w-full !flex cursor-pointer py hover:bg-colorPrimary/10 duration-200`}
+                        className={`${item.isRead ? "" : "bg-colorPrimary/5"} w-full !flex cursor-pointer py hover:bg-colorPrimary/15 duration-200`}
                     >
                         <List.Item.Meta
                             avatar={
@@ -408,3 +388,54 @@ const NotificationDrawer: React.FC<NotificationDrawer> = ({
         </Drawer>
     );
 };
+
+{/* <Dropdown
+        trigger={['click']}
+        dropdownRender={() => (
+            <div
+                style={{
+                    boxShadow: boxShadowSecondary,
+                    backgroundColor: colorBgContainer,
+                    borderColor: colorBorder
+                }}
+                className='rounded-xl border overflow-hidden'
+            >
+                <List
+                    style={{ scrollbarWidth: "thin" }}
+                    dataSource={notifications}
+                    itemLayout="horizontal"
+                    loading={isPending}
+                    renderItem={(item) => (
+                        <List.Item
+                            onClick={() => handleNotificationClick(item)}
+                            style={{ padding: '0.5rem 1rem' }}
+                            className={`!flex cursor-pointer py w-80 hover:bg-colorPrimary/10  duration-200`}
+                        >
+                            <Skeleton avatar title={false} loading={isPending} active>
+                                <List.Item.Meta
+                                    avatar={
+                                        <div className="relative">
+                                            <Avatar size={45} src={'https://i.pravatar.cc/300?img=40'} alt={"notificatoin"} />
+                                        </div>
+                                    }
+                                    title={<span className="font-medium line-clamp-1">{item.title}</span>}
+                                    description={<span className="line-clamp-1">{dayjs(item.lastActive).fromNow()} ago</span>}
+                                />
+                            </Skeleton>
+                        </List.Item>
+                    )}
+                />
+            </div>
+        )}
+    >
+        <ButtonElm
+            className='hover:!bg-transparent'
+            type={"text"}
+            aria-label='Notifications'
+            title='Notifications'
+        >
+            <Badge count={notifications.length} overflowCount={99}>
+                <FaBell size={20} />
+            </Badge>
+        </ButtonElm>
+    </Dropdown> */}

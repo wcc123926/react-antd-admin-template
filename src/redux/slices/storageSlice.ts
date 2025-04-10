@@ -1,10 +1,15 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
 
+export interface LatestNotificationType {
+    id: null | number;
+    time: null | string;
+}
 interface StorageState {
     data: unknown;
     lightTheme: boolean;
     collapse: boolean;
     navStick: boolean;
+    latestNotification: LatestNotificationType;
 }
 
 const initialState: StorageState = {
@@ -12,7 +17,11 @@ const initialState: StorageState = {
     lightTheme: localStorage.getItem('theme') === 'light' ||
         (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches),
     collapse: true,
-    navStick: false
+    navStick: false,
+    latestNotification: {
+        id: null,
+        time: null
+    }
 };
 
 const storageSlice = createSlice({
@@ -32,6 +41,9 @@ const storageSlice = createSlice({
         },
         toggleNavStick: (state, action: PayloadAction<boolean>) => {
             state.navStick = action.payload;
+        },
+        updateLatestNotification: (state, action: PayloadAction<LatestNotificationType>) => {
+            state.latestNotification = action.payload;
         }
     }
 });
@@ -40,7 +52,8 @@ export const {
     toggleModal,
     menuCollapse,
     toggleTheme,
-    toggleNavStick
+    toggleNavStick,
+    updateLatestNotification
 } = storageSlice.actions;
 
 export default storageSlice.reducer;
