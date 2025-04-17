@@ -1,6 +1,5 @@
-import { useMemo, Suspense } from 'react';
+import { useMemo } from 'react';
 import { theme } from 'antd';
-import SuspenseLoading from '../../../components/Loading/SuspenseLoading';
 import ChartWrapper from '../../../components/ChartWrapper';
 
 
@@ -67,12 +66,10 @@ export const PieChartCategory = () => {
 
 
     return (
-        <Suspense fallback={<SuspenseLoading />}>
-            <ChartWrapper
-                option={option}
-                height='400px'
-            />
-        </Suspense>
+        <ChartWrapper
+            option={option}
+            height='400px'
+        />
     );
 };
 
@@ -130,11 +127,9 @@ export const PieChartStatus = () => {
     }), [colorBgContainer, borderRadius, statusData]);
 
     return (
-        <Suspense fallback={<SuspenseLoading />}>
-            <ChartWrapper
-                option={option}
-                height='400px'
-            />
-        </Suspense>
+        <ChartWrapper
+            option={option}
+            height='400px'
+        />
     );
 };

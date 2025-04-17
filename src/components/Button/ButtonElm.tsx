@@ -11,7 +11,7 @@ export const ButtonElm: FC<ButtonProps> = ({
     return (
         <Button
             type={type}
-            className={`${className} rounded cursor-pointer duration-200`}
+            className={`${className} cursor-pointer duration-200`}
             {...rest}
         >
             {children}

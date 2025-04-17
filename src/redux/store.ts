@@ -4,11 +4,10 @@ import storage from 'redux-persist/lib/storage';
 import { persistReducer, persistStore } from 'redux-persist';
 import rootReducer from './rootReducer';
 
-// Config for Redux Persist
 const persistConfig = {
     key: 'root',
     storage,
-    whitelist: ['storageSlice', 'chatSlice'], // Add your slice name here
+    whitelist: ['storageSlice', 'themeSlice'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

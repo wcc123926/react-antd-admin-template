@@ -18,11 +18,8 @@ const ResponsiveNav = () => {
     const location = useLocation();
 
     const {
-        token: { colorBorderSecondary, colorBgLayout, colorText }
+        token: { colorBgLayout, colorText, colorBgBlur }
     } = theme.useToken();
-
-
-    const lightTheme = useAppSelector((state) => state.storageSlice.lightTheme);
 
     const [selectedKey, setSelectedKey] = useState<string>(
         () => sessionStorage.getItem('selectedMenuKey') || location.pathname
@@ -58,11 +55,17 @@ const ResponsiveNav = () => {
         { label: "Dashboard", key: "/", icon: <IoHomeSharp size={20} /> },
         { label: "Chat", key: "/inbox", icon: <TbMessageFilled size={20} /> },
         { label: "Mail", key: "/mail", icon: <MdEmail size={20} /> },
-        { label: "Channels", key: "/channels", icon: <RiWechatChannelsLine size={20} /> },
+        {
+            label: "Pages", key: "pages", icon: <RiWechatChannelsLine size={20} />,
+            children: [
+                { label: "Table", key: "/pages/table", icon: <RiWechatChannelsLine size={20} />, },
+                { label: "Form", key: "/pages/forms", icon: <RiWechatChannelsLine size={20} />, }
+            ]
+        },
     ];
 
     const items = menuData.map((item) =>
-        getItem(item.label, item.key, item.icon)
+        getItem(item.label, item.key, item.icon, item.children)
     );
 
     const items2 = menuData.map((item) =>
@@ -71,7 +74,9 @@ const ResponsiveNav = () => {
                 {React.cloneElement(item.icon as React.ReactElement)}
                 <div className="text-xs font-normal">{item.label}</div>
             </div>,
-            item.key
+            item.key,
+            null,
+            item.children
         )
     );
 
@@ -83,28 +88,28 @@ const ResponsiveNav = () => {
         scrollToTop();
     };
 
-    const siderStyle: React.CSSProperties = {
-        overflow: 'auto',
-        height: '100vh',
-        position: 'sticky',
-        top: 0,
-        scrollbarWidth: "thin"
-    };
-
     return (
         <Layout>
             <Sider
-                style={siderStyle}
+                style={{
+                    overflow: 'auto',
+                    height: '100vh',
+                    position: 'sticky',
+                    top: 0,
+                    scrollbarWidth: "thin",
+                    backgroundColor: colorBgBlur,
+                }}
                 collapsible
                 collapsed={collapsed}
                 className={`!hidden md:!block [color-scheme:light] dark:[color-scheme:dark] `}
                 trigger={null}
-                theme={lightTheme ? "light" : "dark"}
+                theme={"light"}
             >
                 <div
                     style={{
-                        borderColor: lightTheme ? colorBorderSecondary : 'transparent',
-                        color: colorText
+                        borderColor: 'transparent',
+                        color: colorText,
+                        backgroundColor: "transparent"
                     }}
                     className="border-r px-4 h-16 w-full text-center relative"
                 >
@@ -125,19 +130,23 @@ const ResponsiveNav = () => {
                             alt="Ola Ticket"
                         /> */}
                 </div>
-                <Divider style={{ margin: 0, }} />
+                <Divider style={{ margin: 0, borderColor: "transparent" }} />
                 <Menu
-                    theme={lightTheme ? "light" : "dark"}
+                    theme={"light"}
                     selectedKeys={[selectedKey]}
                     mode="inline"
                     items={items}
                     onClick={handleMenuClick}
                     className='full-height'
+                    style={{
+                        backgroundColor: "transparent",
+                        borderColor: "transparent"
+                    }}
                 />
             </Sider>
 
 
-            <Layout className='flex-grow !min-h-screen'>
+            <div className='w-0 findMe flex-grow !min-h-screen'>
                 <Suspense fallback={<SuspenseLoading />}>
                     <Outlet />
                 </Suspense>
@@ -147,7 +156,6 @@ const ResponsiveNav = () => {
                     className='md:!hidden !mt-auto h-fit border-t flex justify-between items-center sticky bottom-0'
                 >
                     <Menu
-                        theme={"light"}
                         mode="horizontal"
                         defaultSelectedKeys={['/']}
                         selectedKeys={[selectedKey]}
@@ -157,10 +165,119 @@ const ResponsiveNav = () => {
                         className={`justify-center flex-1 items-center !pt-2 max-w-screen kokoko [color-scheme:light] dark:[color-scheme:dark] `}
                     />
                 </nav>
-            </Layout>
+            </div>
 
         </Layout>
     );
 };
 
 export default ResponsiveNav;
+
+
+// const TestComp = () => {
+//     const {
+//         token: {
+//             colorBorderSecondary,
+//             colorBgLayout,
+//             colorText,
+//             colorBgBlur,
+//             colorBgBase,
+//             colorBgContainer,
+//             colorBgContainerDisabled,
+//             colorBgElevated,
+//             colorBgMask,
+//             colorBgSolid,
+//             colorBgSolidActive,
+//             colorBgSolidHover,
+//             colorBgSpotlight,
+//             colorBgTextActive,
+//             colorBgTextHover,
+//             colorBorder,
+//             colorBorderBg,
+//             colorError,
+//             colorErrorActive,
+//             colorErrorBg,
+//             colorErrorBgActive,
+//             colorErrorBgFilledHover,
+//             colorErrorBgHover,
+//             colorErrorBorder,
+//             colorErrorBorderHover,
+//             colorErrorHover,
+//             colorErrorOutline,
+//             colorErrorText,
+//             colorErrorTextActive,
+//             colorErrorTextHover,
+//             colorFill,
+//             colorFillAlter,
+//             colorFillContent,
+//             colorFillContentHover,
+//             colorFillQuaternary,
+//             colorFillSecondary,
+//             colorFillTertiary,
+//             colorHighlight,
+//             colorIcon,
+//             colorIconHover,
+//             colorInfo,
+//             colorInfoActive,
+//             colorInfoBg,
+//             colorInfoBgHover,
+//             colorInfoBorder,
+//             colorInfoBorderHover,
+//             colorInfoHover,
+//             colorInfoText,
+//             colorInfoTextActive,
+//             colorInfoTextHover,
+//             colorLink,
+//             colorLinkActive,
+//             colorLinkHover,
+//             colorPrimary,
+//             colorPrimaryActive,
+//             colorPrimaryBg,
+//             colorPrimaryBgHover,
+//             colorPrimaryBorder,
+//             colorPrimaryBorderHover,
+//             colorPrimaryHover,
+//             colorPrimaryText,
+//             colorPrimaryTextActive,
+//             colorPrimaryTextHover,
+//             colorSplit,
+//             colorSuccess,
+//             colorSuccessActive,
+//             colorSuccessBg,
+//             colorSuccessBgHover,
+//             colorSuccessBorder,
+//             colorSuccessBorderHover,
+//             colorSuccessHover,
+//             colorSuccessText,
+//             colorSuccessTextActive,
+//             colorSuccessTextHover,
+//             colorTextBase,
+//             colorTextDescription,
+//             colorTextDisabled,
+//             colorTextHeading,
+//             colorTextLabel,
+//             colorTextLightSolid,
+//             colorTextPlaceholder,
+//             colorTextQuaternary,
+//             colorTextSecondary,
+//             colorTextTertiary,
+//             colorWarning,
+//             colorWarningActive,
+//             colorWarningBg,
+//             colorWarningBgHover,
+//             colorWarningBorder,
+//             colorWarningBorderHover,
+//             colorWarningHover,
+//             colorWarningOutline,
+//             colorWarningText,
+//             colorWarningTextActive,
+//             colorWarningTextHover,
+//             colorWhite
+//         }
+//     } = theme.useToken();
+//     return (
+//         <div className='test'>
+//             <div>test</div>
+//         </div>
+//     )
+// };

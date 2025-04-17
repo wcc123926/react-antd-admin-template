@@ -26,7 +26,7 @@ const ChartWrapper: React.FC<ChartWrapperProps> = ({
         },
     } = theme.useToken();
 
-    const lightTheme = useAppSelector((state) => state.storageSlice.lightTheme);
+    const lightTheme = useAppSelector((state) => state.themeSlice.lightTheme);
 
     const renderChart = useCallback((
         chartRef: React.RefObject<HTMLDivElement | null>,

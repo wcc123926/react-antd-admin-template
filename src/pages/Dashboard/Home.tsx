@@ -1,6 +1,9 @@
 import { Card, Col, Layout, Row, Typography } from 'antd';
 import StackedLineChart from './Charts/StackedLineChart';
 import { PieChartCategory, PieChartStatus } from './Charts/PieChart';
+import React, { Suspense } from 'react';
+
+const SuspenseLoading = React.lazy(() => import('../../components/Loading/SuspenseLoading'));
 
 const { Title, Text } = Typography;
 
@@ -16,7 +19,7 @@ const Home = () => {
 
     return (
         <div className='bg-transparent mt-3'>
-            <Title level={1} className='font-bold text-2xl my-4'>
+            <Title level={1} className='font-bold my-4'>
                 General Statistics
             </Title>
 
@@ -35,15 +38,21 @@ const Home = () => {
             </Row>
 
             <Layout className='mt-8' >
-                <StackedLineChart />
+                <Suspense fallback={<SuspenseLoading />}>
+                    <StackedLineChart />
+                </Suspense>
             </Layout>
 
             <div className='overflow-auto mt-8 grid grid-cols-[repeat(auto-fill,minmax(410px,1fr))] gap-5'>
                 <Layout>
-                    <PieChartCategory />
+                    <Suspense fallback={<SuspenseLoading />}>
+                        <PieChartCategory />
+                    </Suspense>
                 </Layout>
                 <Layout>
-                    <PieChartStatus />
+                    <Suspense fallback={<SuspenseLoading />}>
+                        <PieChartStatus />
+                    </Suspense>
                 </Layout>
             </div>
 

@@ -1,7 +1,6 @@
-import { Suspense, useMemo } from 'react';
+import { useMemo } from 'react';
 import { theme } from 'antd';
 import ChartWrapper from '../../../components/ChartWrapper';
-import SuspenseLoading from '../../../components/Loading/SuspenseLoading';
 import { TooltipComponentOption } from 'echarts/components'
 
 // https://github.com/apache/echarts/issues/14723
@@ -296,12 +295,10 @@ const TicketSales = () => {
     }), [colorBgContainer, chartData]);
 
     return (
-        <Suspense fallback={<SuspenseLoading />}>
-            <ChartWrapper
-                option={option}
-                height='600px'
-            />
-        </Suspense>
+        <ChartWrapper
+            option={option}
+            height='600px'
+        />
     );
 };
 

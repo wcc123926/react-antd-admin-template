@@ -9,8 +9,9 @@
 
 body {
     font-family: 'Poppins', sans-serif;
-    background-color: #F5F5F5;
+    background-color: var(--colorBgLayout);
     margin: 0 auto;
+    width: 100% !important;
 }
 
 @theme {
@@ -18,4 +19,35 @@ body {
     --color-colorPrimary: var(--colorPrimary);
     --color-colorBgLayout: var(--colorBgLayout);
     --color-colorBgContainer: var(--colorBgContainer);
+}
+
+.blossom-bg::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 1;
+    filter: blur(4px);
+    z-index: -99;
+    background-image: url("./assets/blossom.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+
+.blueJelly-bg::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 1;
+    filter: blur(4px);
+    z-index: -99;
+    background-image: url("./assets/jelly.webp");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+.suspense-height {
+    height: calc(100vh - 150px);
 }

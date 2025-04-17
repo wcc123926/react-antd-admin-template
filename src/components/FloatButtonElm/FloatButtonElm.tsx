@@ -1,11 +1,11 @@
 import { FloatButton } from 'antd'
 import { useAppDispatch, useAppSelector } from '../../redux/store';
-import { toggleNavStick, toggleTheme } from '../../redux/slices/storageSlice';
 import { SunOutlined, MoonOutlined, PushpinFilled, PushpinOutlined } from '@ant-design/icons';
+import { toggleNavStick, toggleTheme } from '../../redux/slices/themeSlice';
 
 export const FloatTheme = () => {
     const dispatch = useAppDispatch();
-    const lightTheme = useAppSelector((state) => state.storageSlice.lightTheme);
+    const lightTheme = useAppSelector((state) => state.themeSlice.lightTheme);
 
     const handleTheme = (checked: boolean) => {
         dispatch(toggleTheme(!checked));
@@ -23,7 +23,7 @@ export const FloatTheme = () => {
 export const FloatPinNav = () => {
 
     const dispatch = useAppDispatch();
-    const navStick = useAppSelector((state) => state.storageSlice.navStick);
+    const navStick = useAppSelector((state) => state.themeSlice.navStick);
 
     const handleNav = (checked: boolean) => {
         dispatch(toggleNavStick(checked));

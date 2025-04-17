@@ -65,11 +65,13 @@ export default function CustomTable<T extends { id: React.Key }>(
           pagination={
             pageExist
               ? {
-                position: ['topRight'],
+                position: ['bottomRight'],
                 showSizeChanger: true,
                 current: currentPage,
                 total: totalData,
+                responsive: true,
                 pageSize,
+                rootClassName: "!mr-4",
                 size: "default",
                 onChange: (page, size) => {
                   setPageSize?.(size);

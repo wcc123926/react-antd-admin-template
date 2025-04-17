@@ -1,7 +1,21 @@
-import bgMainImg from './bg_main.jpg'
-import logoImg from './Logo-Test.png'
+import bgMainImg from './bg_main.jpg';
+import logoImg from './Logo-Test.png';
+import blossomImg from './blossom.png';
+import blueJellyImg from './jelly.webp';
+import blossomSelectImg from './blossomSelect.svg';
+import darkSelectImg from './darkSelect.svg';
+import defaultSelectImg from './defaultSelect.svg';
+import leafSelectImg from './leafSelect.svg';
+import colorWheelImg from './colorWheel.png';
 
 export {
     bgMainImg,
-    logoImg
+    logoImg,
+    blossomImg,
+    blueJellyImg,
+    blossomSelectImg,
+    darkSelectImg,
+    defaultSelectImg,
+    leafSelectImg,
+    colorWheelImg
 }

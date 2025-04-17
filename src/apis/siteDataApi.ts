@@ -16,7 +16,7 @@ export type NotificationResponse = {
     hasNext: boolean
 }
 export const getNotification = async (params: GetNotificationParams): Promise<NotificationResponse> => {
-    console.log(params)
+    // console.log(params)
     const notifications: NotificationType[] = [
         {
             id: 2660,
@@ -178,10 +178,10 @@ export const getNotification = async (params: GetNotificationParams): Promise<No
 
     const res: NotificationResponse = {
         data: notifications,
-        totalPage: 1,
+        totalPage: 2,
         totalData: notifications.length,
         pageNumber: 0,
-        hasNext: false
+        hasNext: true
     }
     // the notification array must be pre-sorted according to lastActive
     return new Promise(resolve => setTimeout(() => resolve(res), 2000));
@@ -191,7 +191,7 @@ interface GetNotificationParams {
     pageParams: Pick<PageParamsType, 'page'>
 }
 
-export const notificationPageSize = 25;
+export const notificationPageSize = 20;
 export const useGetNotification = ({ pageParams }: GetNotificationParams) => {
     const defaultPageParams: PageParamsType = {
         page: 1,
