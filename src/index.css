@@ -38,10 +38,13 @@ body {
 .blueJelly-bg::before {
     content: '';
     position: fixed;
-    inset: 0;
+    top: -6px;
+    right: -6px;
+    bottom: -6px;
+    left: -6px;
     opacity: 1;
     filter: blur(4px);
-    z-index: -99;
+    z-index: -999;
     background-image: url("./assets/jelly.webp");
     background-repeat: no-repeat;
     background-position: center;

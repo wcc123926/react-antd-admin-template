@@ -25,6 +25,55 @@ export const customColors = {
 
 export type AllThemeType = keyof typeof customColors;
 
+export interface ThemeValuesType {
+    lightTheme: boolean;
+    primary: {
+        bgImg: string;
+        color: string;
+    };
+    borderRadius: number;
+    alpha: number;
+    compact: boolean;
+};
+
+export const customTheme: Record<AllThemeType, ThemeValuesType> = {
+    system: {
+        lightTheme: window.matchMedia('(prefers-color-scheme: light)').matches,
+        primary: customColors.system,
+        borderRadius: 6,
+        compact: false,
+        alpha: 1,
+    },
+    light: {
+        lightTheme: true,
+        primary: customColors.light,
+        borderRadius: 6,
+        compact: false,
+        alpha: 1,
+    },
+    dark: {
+        lightTheme: false,
+        primary: customColors.dark,
+        borderRadius: 6,
+        compact: false,
+        alpha: 1,
+    },
+    blossom: {
+        lightTheme: true,
+        primary: customColors.blossom,
+        borderRadius: 16,
+        compact: false,
+        alpha: 0.5,
+    },
+    blueJelly: {
+        lightTheme: true,
+        primary: customColors.blueJelly,
+        borderRadius: 6,
+        compact: false,
+        alpha: 0.5,
+    },
+}
+
 interface StorageState {
     presetTheme: AllThemeType;
     lightTheme: boolean;
@@ -37,18 +86,31 @@ interface StorageState {
     alpha: number;
 }
 
-const isLightTheme = localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches);
+const {
+    lightTheme: systemLight,
+    primary: { color: systemColor, bgImg: systemBgImg },
+    borderRadius: systemRadius,
+    compact: systemCompact,
+    alpha: systemAlpha,
+} = customTheme.system;
+
+const isLightThemeFlag = localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches);
 
 const initialState: StorageState = {
-    presetTheme: !('theme' in localStorage) ? "system" : isLightTheme ? 'light' : "dark",
-    lightTheme: isLightTheme,
+    presetTheme: !('theme' in localStorage)
+        ? 'system'
+        : isLightThemeFlag
+            ? 'light'
+            : 'dark',
+    lightTheme: systemLight,
     navStick: false,
-    primaryColor: '#3498db',
-    bgImg: '',
-    borderRadius: 4,
-    compactMode: false,
-    alpha: 1,
+    primaryColor: systemColor,
+    bgImg: systemBgImg,
+    borderRadius: systemRadius,
+    compactMode: systemCompact,
+    alpha: systemAlpha,
 };
+
 
 const themeSlice = createSlice({
     name: 'themeSlice',

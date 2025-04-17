@@ -1,6 +1,6 @@
 import { ColorPicker, Drawer, Form, Slider, Switch, theme } from 'antd'
 import { blossomSelectImg, colorWheelImg, darkSelectImg, defaultSelectImg, leafSelectImg } from '../../assets';
-import { AllThemeType, customColors, setAlpha, setBgImg, setBorderRadius, setCompactMode, setPrimaryColor, togglePreset, toggleTheme } from '../../redux/slices/themeSlice';
+import { AllThemeType, customColors, customTheme, setAlpha, setBgImg, setBorderRadius, setCompactMode, setPrimaryColor, ThemeValuesType, toggleNavStick, togglePreset, toggleTheme } from '../../redux/slices/themeSlice';
 import { AggregationColor } from 'antd/es/color-picker/color';
 import { useAppDispatch, useAppSelector } from '../../redux/store';
 import { useEffect, useState } from 'react';
@@ -26,71 +26,6 @@ const SettingDrawer: React.FC = () => {
         { "label": "Preset", "key": "Preset", colors: presetColorList }
     ]
 
-    interface ThemeValuesType {
-        lightTheme: boolean;
-        primary: {
-            bgImg: string;
-            color: string;
-        };
-        borderRadius: number;
-        alpha: number;
-        compact: boolean;
-        extraFn: () => void;
-    };
-
-    const customTheme: Record<AllThemeType, ThemeValuesType> = {
-        system: {
-            lightTheme: window.matchMedia('(prefers-color-scheme: light)').matches,
-            primary: customColors.system,
-            borderRadius: 6,
-            compact: false,
-            alpha: 1,
-            extraFn: () => {
-                localStorage.removeItem("theme");
-            }
-        },
-        light: {
-            lightTheme: true,
-            primary: customColors.light,
-            borderRadius: 6,
-            compact: false,
-            alpha: 1,
-            extraFn: () => {
-                dispatch(toggleTheme(true));
-            }
-        },
-        dark: {
-            lightTheme: false,
-            primary: customColors.dark,
-            borderRadius: 6,
-            compact: false,
-            alpha: 1,
-            extraFn: () => {
-                dispatch(toggleTheme(false));
-            }
-        },
-        blossom: {
-            lightTheme: true,
-            primary: customColors.blossom,
-            borderRadius: 16,
-            compact: false,
-            alpha: 0.5,
-            extraFn: () => {
-                dispatch(toggleTheme(true));
-            }
-        },
-        blueJelly: {
-            lightTheme: true,
-            primary: customColors.blueJelly,
-            borderRadius: 6,
-            compact: false,
-            alpha: 0.5,
-            extraFn: () => {
-                dispatch(toggleTheme(true));
-            }
-        },
-    }
-
     interface PreBuiltThemeType {
         label: string;
         key: AllThemeType;
@@ -110,18 +45,19 @@ const SettingDrawer: React.FC = () => {
     const dispatch = useAppDispatch();
 
     const settingsDrawer = useAppSelector((state) => state.tempSlice.settingsDrawer);
+    const navStick = useAppSelector((state) => state.themeSlice.navStick);
     const lightTheme = useAppSelector((state) => state.themeSlice.lightTheme);
     const compactMode = useAppSelector((state) => state.themeSlice.compactMode);
 
     const borderRadiusState = useAppSelector((state) => state.themeSlice.borderRadius);
     const alpha = useAppSelector((state) => state.themeSlice.alpha);
     const primaryColor = useAppSelector((state) => state.themeSlice.primaryColor);
-    const presetTheme = useAppSelector((state) => state.themeSlice.presetTheme);
+    // const presetTheme = useAppSelector((state) => state.themeSlice.presetTheme);
 
     const [localRadius, setLocalRadius] = useState(borderRadiusState);
     const [localAlpha, setLocalAlpha] = useState(alpha);
     const [localColor, setLocalColor] = useState<string>(primaryColor);
-    const [preBuiltThemeState, setPreBuiltThemeState] = useState(presetTheme);
+    // const [preBuiltThemeState, setPreBuiltThemeState] = useState<typeof presetTheme>(presetTheme);
 
     useEffect(() => {
         setLocalRadius(borderRadiusState);
@@ -135,12 +71,17 @@ const SettingDrawer: React.FC = () => {
         setLocalColor(primaryColor);
     }, [primaryColor]);
 
-    useEffect(() => {
-        setPreBuiltThemeState(presetTheme);
-    }, [presetTheme]);
+    // useEffect(() => {
+    //     setPreBuiltThemeState(presetTheme);
+    // }, [presetTheme]);
 
     const onClose = () => {
         dispatch(toggleSettingsDrawer(false))
+    };
+
+
+    const handleNav = (checked: boolean) => {
+        dispatch(toggleNavStick(checked));
     };
 
     const handleTheme = (checked: boolean) => {
@@ -152,21 +93,21 @@ const SettingDrawer: React.FC = () => {
     };
 
     const handleColorChange = (newColor: AggregationColor) => {
-        setLocalColor(newColor.toHex());
+        setLocalColor('#' + newColor.toHex());
     };
 
     const onColorChangeComplete = (colorObj: AggregationColor | string) => {
         const newColor = colorObj instanceof AggregationColor ? '#' + colorObj.toHex() : colorObj;
 
         setLocalColor(newColor);
-        const newBgImg = bgImgByColor.get(`#${newColor?.toLowerCase()}`) ?? "";
+        const newBgImg = bgImgByColor.get(newColor?.toLowerCase()) ?? "";
 
         dispatch(setPrimaryColor(newColor));
         dispatch(setBgImg(newBgImg));
     };
 
     const handlePreBuiltTheme = (v: PreBuiltThemeType) => {
-        setPreBuiltThemeState(v.key)
+        // setPreBuiltThemeState(v.key)
 
         dispatch(toggleTheme(v.value.lightTheme));
         dispatch(setPrimaryColor(v.value.primary.color));
@@ -207,7 +148,14 @@ const SettingDrawer: React.FC = () => {
             >
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] gap-4">
                     {themeOptions.map(option => {
-                        const isSelected = preBuiltThemeState === option.key;
+                        const isSelected = customTheme[option.key].lightTheme === lightTheme &&
+                            customTheme[option.key].compact === compactMode &&
+                            customTheme[option.key].borderRadius === localRadius &&
+                            customTheme[option.key].alpha === localAlpha &&
+                            // preBuiltThemeState === option.key &&
+                            customTheme[option.key].primary.color === localColor
+                            ? true : false;
+
                         return (
                             <div
                                 key={option.key}
@@ -235,8 +183,7 @@ const SettingDrawer: React.FC = () => {
             <Form.Item
                 layout='vertical'
                 label="Primary Color"
-                // name="borderRadius"
-                className='!m-0'
+            // name="borderRadius"
             >
                 <div className="flex gap-1 flex-wrap">
                     {presetColorList.map(color => {
@@ -288,7 +235,7 @@ const SettingDrawer: React.FC = () => {
 
             <Form.Item
                 layout='vertical'
-                label="Alpha"
+                label="Transparency"
                 // name="alpha"
                 className='!m-0'
             >
@@ -303,7 +250,8 @@ const SettingDrawer: React.FC = () => {
                 />
             </Form.Item>
 
-            <div className='grid grid-cols-2'>
+            <div className='flex flex-wrap items-center justify-between gap-3'>
+                {/* <div className='grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-3'> */}
                 <Form.Item
                     layout='vertical'
                     label="Dark Theme"
@@ -313,6 +261,18 @@ const SettingDrawer: React.FC = () => {
                     <Switch
                         onChange={handleTheme}
                         checked={!lightTheme}
+                    />
+                </Form.Item>
+
+                <Form.Item
+                    layout='vertical'
+                    label="Pin Navbar"
+                    // name="pinNavbar"
+                    valuePropName="checked"
+                >
+                    <Switch
+                        onChange={handleNav}
+                        checked={navStick}
                     />
                 </Form.Item>
 
