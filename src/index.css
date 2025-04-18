@@ -21,21 +21,7 @@ body {
     --color-colorBgContainer: var(--colorBgContainer);
 }
 
-.blossom-bg::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    opacity: 1;
-    filter: blur(4px);
-    z-index: -99;
-    background-image: url("./assets/blossom.png");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
-}
-
-
-.blueJelly-bg::before {
+.bg-image-before::before {
     content: '';
     position: fixed;
     top: -6px;
@@ -44,13 +30,94 @@ body {
     left: -6px;
     opacity: 1;
     filter: blur(4px);
-    z-index: -999;
-    background-image: url("./assets/jelly.webp");
+    z-index: -99;
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
 }
 
+.blossom-bg::before {
+    background-image: url("./assets/blossom.png");
+}
+
+.blueJelly-bg::before {
+    background-image: url("./assets/jelly.webp");
+}
+
 .suspense-height {
     height: calc(100vh - 150px);
+}
+
+/*******************************************************************************************/
+
+.quill>* {
+    border-color: inherit !important;
+    color: inherit !important;
+}
+
+.quill>.ql-toolbar {
+    border-radius: var(--borderRadiusAnt) var(--borderRadiusAnt) 0 0;
+    border-color: inherit !important;
+}
+
+.quill>.ql-container {
+    font-size: inherit;
+    border-radius: 0 0 var(--borderRadiusAnt) var(--borderRadiusAnt);
+    border-color: inherit !important;
+}
+
+.ql-toolbar.ql-snow .ql-picker-label {
+    color: inherit !important;
+    opacity: 0.76;
+}
+
+.ql-snow .ql-picker {
+    color: inherit !important;
+}
+
+.quill>.ql-container>.ql-editor.ql-blank::before {
+    color: inherit;
+}
+
+.ql-snow.ql-toolbar button svg {
+    opacity: 0.76;
+    color: currentColor;
+}
+
+.ql-snow .ql-stroke {
+    stroke: currentColor !important;
+}
+
+.ql-snow .ql-fill {
+    fill: currentColor !important;
+}
+
+.ql-picker-item {
+    color: #444 !important;
+}
+
+.ql-snow .ql-editor {
+    border-color: inherit !important;
+}
+
+/****EMAIL SECTION*********************************************************************************************************************/
+.reduce-emaillist-width {
+    width: calc(100% - 256px);
+}
+
+.table-height {
+    height: calc(100vh - 85px);
+    overflow: auto;
+}
+
+@media (max-width: 1024px) {
+    .table-height {
+        height: calc(100vh - 129px);
+        overflow: auto;
+    }
+}
+
+
+.reduce-userlist-width {
+    width: calc(100% - 320px);
 }

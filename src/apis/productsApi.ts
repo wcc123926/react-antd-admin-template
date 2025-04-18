@@ -17,7 +17,7 @@ export type ProductsResponse = {
 }
 export const getProducts = async (params: GetNotificationParams): Promise<ProductsResponse> => {
     // console.log(params)
-    const notifications: ProductType[] = [
+    const productsTest: ProductType[] = [
         {
             id: 2660,
             title: 'You picking chai or coffee?',
@@ -177,9 +177,9 @@ export const getProducts = async (params: GetNotificationParams): Promise<Produc
     ];
 
     const res: ProductsResponse = {
-        data: notifications,
+        data: productsTest,
         totalPage: 2,
-        totalData: notifications.length,
+        totalData: productsTest.length,
         pageNumber: 0,
         hasNext: true
     }

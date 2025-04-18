@@ -12,6 +12,7 @@ import HeaderComp from './layout/HeaderComp';
 import GapComp from './layout/GapComp';
 import AuthWrapper from './layout/AuthWrapper';
 import { toggleSettingsDrawer } from './redux/slices/tempSlice';
+import Mail from './pages/Mail/Mail';
 
 const SettingDrawer = React.lazy(() => import('./components/Drawer/SettingDrawer'));
 const TablesPg = React.lazy(() => import('./pages/TablePages/TablesPg'));
@@ -34,16 +35,10 @@ const App = () => {
     compactMode ? [theme.defaultAlgorithm, theme.compactAlgorithm] : [theme.defaultAlgorithm]
     : compactMode ? [theme.darkAlgorithm, theme.compactAlgorithm] : [theme.darkAlgorithm];
 
-
   const {
     token: { colorText }
   } = theme.useToken();
 
-  // const primary = "rgba(22, 119, 255, 1)";
-
-  // const primary = "rgba(237, 65, 146, 1)"; //bossom
-
-  // Partial<AliasToken>
   const themeColors: Record<string, string> = useMemo(() => ({
     colorLink: primaryColor,
     colorPrimary: primaryColor,
@@ -58,8 +53,11 @@ const App = () => {
   }, [themeColors]);
 
   useEffect(() => {
+    document.documentElement.style.setProperty('--borderRadiusAnt', `${borderRadius}px`);
+  }, [borderRadius]);
+
+  useEffect(() => {
     document.documentElement.classList.toggle('dark', !lightTheme);
-    // document.body.style.backgroundColor = lightTheme ? '#F5F5F5' : '#080808';
   }, [lightTheme]);
 
   const handleOpenSettingsDrawer = () => {
@@ -78,7 +76,7 @@ const App = () => {
         }}
       >
 
-        <div className={`${bgImg}`}></div>
+        <div className={bgImg && `bg-image-before ${bgImg}`}></div>
 
         <div className={`min-h-screen`}
           style={{
@@ -106,8 +104,10 @@ const App = () => {
 
               <Route element={<RequireAuth />}>
                 <Route element={<ResponsiveNav />}>
-                  <Route element={<GapComp />}>
 
+                  <Route path='/applications/mail' element={<Mail />} />
+
+                  <Route element={<GapComp />}>
                     <Route element={<HeaderComp />}>
                       <Route path='/' element={<Home />} />
                       <Route path='/pages/table' element={<TablesPg />} />

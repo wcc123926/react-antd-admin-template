@@ -1,50 +1,59 @@
-import { Layout, theme } from "antd"
+import { Layout } from "antd"
 import { Link, Outlet } from "react-router-dom";
 import AuthFooter from "./Footer/AuthFooter";
-import { bgMainImg, logoImg } from "../assets";
+import { logoImg } from "../assets";
+import { useAppSelector } from "../redux/store";
+import { imgFileByBgClass } from "../redux/slices/themeSlice";
+import SuspenseLoading from "../components/Loading/SuspenseLoading";
+import { Suspense } from "react";
 
 const { Content } = Layout;
 
 const AuthWrapper = () => {
 
-    const {
-        token: { colorBgLayout }
-    } = theme.useToken();
+    const lightTheme = useAppSelector((state) => state.themeSlice.lightTheme);
+    const bgImg = useAppSelector((state) => state.themeSlice.bgImg);
+
+    const toBeUsedImg = imgFileByBgClass.get(bgImg);
 
     return (
-        <div
-            style={{ backgroundColor: colorBgLayout }}
-            className="p-2"
-        >
-            <div
-                style={{
-                    backgroundImage: `url("${bgMainImg}")`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                }}
-                className="overflow-hidden rounded-lg w-full h-[600px] md:h-[550px] 2xl:h-[800px] relative duration-200"
-            >
-                <div className="absolute inset-0 z-[5] bg-black/30" />
+        <>
+            <div className={`auth-bg fixed inset-0 -z-10`}
+                style={{ backgroundColor: lightTheme ? `rgba(245, 245, 245, 1)` : `rgba(8, 8, 8, 1)` }}
+            ></div>
 
-                <div className="z-10 relative p-4">
-                    <div className="w-fit">
-                        <Link to={'/'} className="w-fit">
-                            <img className="w-36 asp object-contain" src={logoImg} alt="Logo" />
-                        </Link>
+            <div className="p-2 z-0">
+                <div className={`overflow-hidden rounded-lg w-full h-[600px] md:h-[550px] 2xl:h-[800px] relative duration-200`}
+                    style={{
+                        backgroundImage: `url("${toBeUsedImg}")`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                    }}
+                >
+                    <div className="absolute inset-0 z-[5] bg-black/30" />
+
+                    <div className="z-10 relative p-4">
+                        <div className="w-fit">
+                            <Link to={'/'} className="w-fit">
+                                <img className="w-36 asp object-contain" src={logoImg} alt="Logo" />
+                            </Link>
+                        </div>
+                        <div></div>
+
                     </div>
-                    <div></div>
-
                 </div>
-            </div>
 
-            <div className="z-10 w-full absolute top-[200px] 2xl:top-[280px] left-1/2 -translate-x-1/2">
-                <Content>
-                    <Outlet />
-                </Content>
+                <div className="z-10 w-full absolute top-[200px] 2xl:top-[280px] left-1/2 -translate-x-1/2">
+                    <Content>
+                        <Suspense fallback={<SuspenseLoading />}>
+                            <Outlet />
+                        </Suspense>
+                    </Content>
 
-                <AuthFooter />
-            </div>
-        </div >
+                    <AuthFooter />
+                </div>
+            </div >
+        </>
     )
 }
 

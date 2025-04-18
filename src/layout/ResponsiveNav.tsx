@@ -53,8 +53,12 @@ const ResponsiveNav = () => {
 
     const menuData = [
         { label: "Dashboard", key: "/", icon: <IoHomeSharp size={20} /> },
-        { label: "Chat", key: "/inbox", icon: <TbMessageFilled size={20} /> },
-        { label: "Mail", key: "/mail", icon: <MdEmail size={20} /> },
+        {
+            label: "Applications", key: "applications", icon: <MdEmail size={20} />,
+            children: [
+                { label: "Mail", key: "/applications/mail", icon: <MdEmail size={20} />, },
+            ]
+        },
         {
             label: "Pages", key: "pages", icon: <RiWechatChannelsLine size={20} />,
             children: [

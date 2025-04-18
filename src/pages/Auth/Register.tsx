@@ -17,7 +17,7 @@ const Register = () => {
     const [form] = Form.useForm<RegisterFormProps>();
 
     const {
-        token: { colorBgContainer, boxShadow }
+        token: { colorBgContainer, boxShadow, borderRadius }
     } = theme.useToken();
 
     // const { mutate: registerMutate, isPending: registerPending } = useRegisterApi();
@@ -52,9 +52,10 @@ const Register = () => {
             <div
                 style={{
                     backgroundColor: colorBgContainer,
-                    boxShadow: boxShadow
+                    boxShadow: boxShadow,
+                    borderRadius: borderRadius
                 }}
-                className='flex flex-col justify-start items-center mt-4 w-full z-10 p-6 rounded-lg shadow-md'
+                className='flex flex-col justify-start items-center mt-4 w-full z-10 p-6 shadow-md'
             >
                 <Text className="!text-xl font-semibold mb-6">
                     Register With

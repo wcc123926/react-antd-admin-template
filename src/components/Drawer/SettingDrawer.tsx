@@ -1,18 +1,39 @@
 import { ColorPicker, Drawer, Form, Slider, Switch, theme } from 'antd'
 import { blossomSelectImg, colorWheelImg, darkSelectImg, defaultSelectImg, leafSelectImg } from '../../assets';
-import { AllThemeType, customColors, customTheme, setAlpha, setBgImg, setBorderRadius, setCompactMode, setPrimaryColor, ThemeValuesType, toggleNavStick, togglePreset, toggleTheme } from '../../redux/slices/themeSlice';
+import { AllThemeType, BgImgType, customColors, customTheme, setAlpha, setBgImg, setBorderRadius, setCompactMode, setPrimaryColor, ThemeValuesType, toggleNavStick, togglePreset, toggleTheme } from '../../redux/slices/themeSlice';
 import { AggregationColor } from 'antd/es/color-picker/color';
 import { useAppDispatch, useAppSelector } from '../../redux/store';
 import { useEffect, useState } from 'react';
 import { toggleSettingsDrawer } from '../../redux/slices/tempSlice';
+import { shallowEqual } from 'react-redux';
 
 const presetColorList = Array.from(new Set(
     Object.values(customColors).map(({ color }) => color?.toLowerCase())
 ))
 
-const bgImgByColor = new Map<string, string>(
+const bgImgByColor = new Map<string, BgImgType>(
     Object.values(customColors).map((c) => [c.color.toLowerCase(), c.bgImg])
 );
+
+interface PreBuiltThemeType {
+    label: string;
+    key: AllThemeType;
+    imgSrc: string;
+    value: ThemeValuesType
+};
+
+const themeOptions: PreBuiltThemeType[] = [
+    { label: 'System', key: 'system', imgSrc: defaultSelectImg, value: customTheme.system },
+    { label: 'Light', key: 'light', imgSrc: defaultSelectImg, value: customTheme.light },
+    { label: 'Dark', key: 'dark', imgSrc: darkSelectImg, value: customTheme.dark },
+    // { label: 'Document', key: 'document', imgSrc: leafSelectImg, value: customTheme.blossom },
+    { label: 'Blossom', key: 'blossom', imgSrc: blossomSelectImg, value: customTheme.blossom },
+    { label: 'Blue Jelly', key: 'blueJelly', imgSrc: leafSelectImg, value: customTheme.blueJelly },
+];
+
+const presets = [
+    { "label": "Preset", "key": "Preset", colors: presetColorList }
+]
 
 const SettingDrawer: React.FC = () => {
 
@@ -20,36 +41,30 @@ const SettingDrawer: React.FC = () => {
         token: { borderRadius }
     } = theme.useToken();
 
-    const presets = [
-        { "label": "Preset", "key": "Preset", colors: presetColorList }
-    ]
-
-    interface PreBuiltThemeType {
-        label: string;
-        key: AllThemeType;
-        imgSrc: string;
-        value: ThemeValuesType
-    };
-
-    const themeOptions: PreBuiltThemeType[] = [
-        { label: 'System', key: 'system', imgSrc: defaultSelectImg, value: customTheme.system },
-        { label: 'Light', key: 'light', imgSrc: defaultSelectImg, value: customTheme.light },
-        { label: 'Dark', key: 'dark', imgSrc: darkSelectImg, value: customTheme.dark },
-        // { label: 'Document', key: 'document', imgSrc: leafSelectImg, value: customTheme.blossom },
-        { label: 'Blossom', key: 'blossom', imgSrc: blossomSelectImg, value: customTheme.blossom },
-        { label: 'Blue Jelly', key: 'blueJelly', imgSrc: leafSelectImg, value: customTheme.blueJelly },
-    ];
-
     const dispatch = useAppDispatch();
 
-    const settingsDrawer = useAppSelector((state) => state.tempSlice.settingsDrawer);
-    const navStick = useAppSelector((state) => state.themeSlice.navStick);
-    const lightTheme = useAppSelector((state) => state.themeSlice.lightTheme);
-    const compactMode = useAppSelector((state) => state.themeSlice.compactMode);
-
-    const borderRadiusState = useAppSelector((state) => state.themeSlice.borderRadius);
-    const alpha = useAppSelector((state) => state.themeSlice.alpha);
-    const primaryColor = useAppSelector((state) => state.themeSlice.primaryColor);
+    const {
+        alpha,
+        navStick,
+        lightTheme,
+        compactMode,
+        primaryColor,
+        settingsDrawer,
+        borderRadiusState,
+    } = useAppSelector(
+        s => ({
+            alpha: s.themeSlice.alpha,
+            navStick: s.themeSlice.navStick,
+            lightTheme: s.themeSlice.lightTheme,
+            compactMode: s.themeSlice.compactMode,
+            // presetTheme must be imported to trigger UI update when switching between system and system equal i.e "dark" | "light"
+            presetTheme: s.themeSlice.presetTheme,
+            primaryColor: s.themeSlice.primaryColor,
+            settingsDrawer: s.tempSlice.settingsDrawer,
+            borderRadiusState: s.themeSlice.borderRadius,
+        }),
+        shallowEqual
+    );
 
     const [localRadius, setLocalRadius] = useState(borderRadiusState);
     const [localAlpha, setLocalAlpha] = useState(alpha);
@@ -67,14 +82,10 @@ const SettingDrawer: React.FC = () => {
         setLocalColor(primaryColor);
     }, [primaryColor]);
 
-    // useEffect(() => {
-    //     setPreBuiltThemeState(presetTheme);
-    // }, [presetTheme]);
 
     const onClose = () => {
         dispatch(toggleSettingsDrawer(false))
     };
-
 
     const handleNav = (checked: boolean) => {
         dispatch(toggleNavStick(checked));
@@ -102,15 +113,13 @@ const SettingDrawer: React.FC = () => {
     };
 
     const handlePreBuiltTheme = (v: PreBuiltThemeType) => {
-        // setPreBuiltThemeState(v.key)
-
         dispatch(toggleTheme(v.value.lightTheme));
         dispatch(setPrimaryColor(v.value.primary.color));
         dispatch(setBgImg(v.value.primary.bgImg));
         dispatch(setBorderRadius(v.value.borderRadius));
         dispatch(setCompactMode(v.value.compact));
         dispatch(setAlpha(v.value.alpha));
-        dispatch(togglePreset(v.key));
+        dispatch(togglePreset(v.key)); // keep it after dispatch(toggleTheme(v.value.lightTheme));
     }
 
     return (

@@ -1,34 +1,44 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
+import { bgMainImg, blossomImg, blueJellyImg } from '../../assets';
 
 export const customColors = {
     system: {
         bgImg: "",
-        color: "#1677FF"
+        color: "#1677FF",
+        img: bgMainImg
     },
     light: {
         bgImg: "",
-        color: "#1677FF"
+        color: "#1677FF",
+        img: bgMainImg
     },
     dark: {
         bgImg: "",
-        color: "#1677FF"
+        color: "#1677FF",
+        img: bgMainImg
     },
     blossom: {
         bgImg: "blossom-bg",
-        color: "#ED4192"
+        color: "#ED4192",
+        img: blossomImg
     },
     blueJelly: {
         bgImg: "blueJelly-bg",
-        color: "#5A54F9"
+        color: "#5A54F9",
+        img: blueJellyImg
     }
-};
+} as const;
+
+export const imgFileByBgClass = new Map<BgImgType, string>(
+    Object.values(customColors).map((c) => [c.bgImg, c.img])
+);
 
 export type AllThemeType = keyof typeof customColors;
-
+export type BgImgType = '' | 'blueJelly-bg' | 'blossom-bg';
 export interface ThemeValuesType {
     lightTheme: boolean;
     primary: {
-        bgImg: string;
+        bgImg: BgImgType;
         color: string;
     };
     borderRadius: number;
@@ -72,7 +82,7 @@ export const customTheme: Record<AllThemeType, ThemeValuesType> = {
         compact: false,
         alpha: 0.5,
     },
-}
+} as const;
 
 interface StorageState {
     presetTheme: AllThemeType;
@@ -80,7 +90,7 @@ interface StorageState {
     navStick: boolean;
 
     primaryColor: string;
-    bgImg: string;
+    bgImg: BgImgType
     borderRadius: number;
     compactMode: boolean;
     alpha: number;
@@ -133,7 +143,7 @@ const themeSlice = createSlice({
         setPrimaryColor: (state, action: PayloadAction<string>) => {
             state.primaryColor = action.payload;
         },
-        setBgImg: (state, action: PayloadAction<string>) => {
+        setBgImg: (state, action: PayloadAction<BgImgType>) => {
             state.bgImg = action.payload;
         },
         setBorderRadius: (state, action: PayloadAction<number>) => {
