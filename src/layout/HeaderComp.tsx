@@ -68,16 +68,6 @@ const HeaderComp = () => {
 
     return (
         <>
-            {/* <FloatButton.Group
-                trigger="hover"
-                type="primary"
-                style={{ insetInlineEnd: 24 }}
-                icon={<SettingOutlined />}
-            >
-                <FloatPinNav />
-                <FloatTheme />
-            </FloatButton.Group> */}
-
             <Header
                 className={`${navStick ? 'sticky top-3' : ""} mt-3 z-20 !pl-0 !pr-4 flex justify-between items-center`}
                 style={{

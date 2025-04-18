@@ -14,8 +14,6 @@ const bgImgByColor = new Map<string, string>(
     Object.values(customColors).map((c) => [c.color.toLowerCase(), c.bgImg])
 );
 
-
-
 const SettingDrawer: React.FC = () => {
 
     const {
@@ -52,12 +50,10 @@ const SettingDrawer: React.FC = () => {
     const borderRadiusState = useAppSelector((state) => state.themeSlice.borderRadius);
     const alpha = useAppSelector((state) => state.themeSlice.alpha);
     const primaryColor = useAppSelector((state) => state.themeSlice.primaryColor);
-    // const presetTheme = useAppSelector((state) => state.themeSlice.presetTheme);
 
     const [localRadius, setLocalRadius] = useState(borderRadiusState);
     const [localAlpha, setLocalAlpha] = useState(alpha);
     const [localColor, setLocalColor] = useState<string>(primaryColor);
-    // const [preBuiltThemeState, setPreBuiltThemeState] = useState<typeof presetTheme>(presetTheme);
 
     useEffect(() => {
         setLocalRadius(borderRadiusState);
@@ -98,7 +94,6 @@ const SettingDrawer: React.FC = () => {
 
     const onColorChangeComplete = (colorObj: AggregationColor | string) => {
         const newColor = colorObj instanceof AggregationColor ? '#' + colorObj.toHex() : colorObj;
-
         setLocalColor(newColor);
         const newBgImg = bgImgByColor.get(newColor?.toLowerCase()) ?? "";
 
@@ -128,18 +123,6 @@ const SettingDrawer: React.FC = () => {
             destroyOnClose
             classNames={{ body: `[color-scheme:light] dark:[color-scheme:dark]` }}
         >
-            {/* <Form
-                form={form}
-                layout="vertical"
-                onFinish={onFormFinish}
-                initialValues={{
-                    preBuiltTheme: "default",
-                    darkTheme: lightTheme,
-                    borderRadius: 4,
-                    compactMode: false,
-                    alpha: 1
-                }}
-            > */}
 
             <Form.Item
                 layout='vertical'
@@ -148,13 +131,16 @@ const SettingDrawer: React.FC = () => {
             >
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] gap-4">
                     {themeOptions.map(option => {
-                        const isSelected = customTheme[option.key].lightTheme === lightTheme &&
+
+                        const check = customTheme[option.key].lightTheme === lightTheme &&
                             customTheme[option.key].compact === compactMode &&
                             customTheme[option.key].borderRadius === localRadius &&
                             customTheme[option.key].alpha === localAlpha &&
-                            // preBuiltThemeState === option.key &&
                             customTheme[option.key].primary.color === localColor
                             ? true : false;
+
+                        const isSelected = ('theme' in localStorage)
+                            ? check && option.key !== "system" : option.key === "system" && check;
 
                         return (
                             <div
@@ -175,7 +161,7 @@ const SettingDrawer: React.FC = () => {
                                 </div>
                                 <span>{option.label}</span>
                             </div>
-                        );
+                        )
                     })}
                 </div>
             </Form.Item>
@@ -217,27 +203,12 @@ const SettingDrawer: React.FC = () => {
 
             </Form.Item>
 
-
-            <Form.Item
-                layout='vertical'
-                label="Border Radius"
-                // name="borderRadius"
-                className='!m-0'
-            >
-                <Slider
-                    onChange={(v) => setLocalRadius(v)}
-                    onChangeComplete={(v) => dispatch(setBorderRadius(v))}
-                    value={localRadius}
-                    min={0}
-                    max={20}
-                />
-            </Form.Item>
-
             <Form.Item
                 layout='vertical'
                 label="Transparency"
-                // name="alpha"
-                className='!m-0'
+                help="Set to 1 for solid backgrounds; 0.5 is recommended when using background images."
+            // name="alpha"
+            // className='!mb-2'
             >
                 <Slider
                     onChange={(v) => setLocalAlpha(v)}
@@ -247,6 +218,21 @@ const SettingDrawer: React.FC = () => {
                     max={1}
                     step={0.01}
                     tooltip={{ formatter: (value) => `${value}` }}
+                />
+            </Form.Item>
+
+            <Form.Item
+                layout='vertical'
+                label="Border Radius"
+            // name="borderRadius"
+            // className='!mb-2'
+            >
+                <Slider
+                    onChange={(v) => setLocalRadius(v)}
+                    onChangeComplete={(v) => dispatch(setBorderRadius(v))}
+                    value={localRadius}
+                    min={0}
+                    max={20}
                 />
             </Form.Item>
 
@@ -288,7 +274,6 @@ const SettingDrawer: React.FC = () => {
                     />
                 </Form.Item>
             </div>
-            {/* </Form> */}
         </Drawer >
     );
 };
