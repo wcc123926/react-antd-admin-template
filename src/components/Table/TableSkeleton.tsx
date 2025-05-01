@@ -3,7 +3,7 @@ import './tableSkeleton.css';
 
 const TableSkeleton = () => {
     const {
-        token: { colorBgContainer, colorBorder, colorBgLayout, borderRadiusLG },
+        token: { colorBgContainer, colorBorder, colorBgLayout, borderRadius },
     } = theme.useToken();
 
     return (
@@ -11,11 +11,12 @@ const TableSkeleton = () => {
             style={{
                 backgroundColor: colorBgContainer,
                 borderColor: colorBorder,
+                borderRadius: borderRadius
             }}
-            className="w-full p-4 border-t"
+            className="w-full p-4 kskssk"
         >
             <div className='overflow-hidden'>
-                <table className="table-auto w-full rounded-lg -hidden">
+                <table className="table-auto w-full rounded-lg">
                     <thead >
                         <tr>
                             {Array(10)
@@ -33,7 +34,7 @@ const TableSkeleton = () => {
                                                 height: '20px',
                                                 width: '150px',
                                                 backgroundColor: colorBgLayout,
-                                                borderRadius: borderRadiusLG,
+                                                borderRadius: borderRadius,
                                             }}
                                         />
                                     </th>
@@ -55,7 +56,7 @@ const TableSkeleton = () => {
                                                         height: '20px',
                                                         width: '150px',
                                                         backgroundColor: colorBgLayout,
-                                                        borderRadius: borderRadiusLG,
+                                                        borderRadius: borderRadius,
                                                     }}
                                                 />
                                             </td>

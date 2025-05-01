@@ -1,5 +1,5 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
-import { bgMainImg, blossomImg, blueJellyImg } from '../../assets';
+import { bgMainImg, blossomImg, blueJellyImg, leafImg } from '../../assets';
 
 export const customColors = {
     system: {
@@ -22,6 +22,11 @@ export const customColors = {
         color: "#ED4192",
         img: blossomImg
     },
+    greenLeaf: {
+        bgImg: "leaf-bg",
+        color: "#00B96B",
+        img: leafImg
+    },
     blueJelly: {
         bgImg: "blueJelly-bg",
         color: "#5A54F9",
@@ -34,7 +39,7 @@ export const imgFileByBgClass = new Map<BgImgType, string>(
 );
 
 export type AllThemeType = keyof typeof customColors;
-export type BgImgType = '' | 'blueJelly-bg' | 'blossom-bg';
+export type BgImgType = '' | 'blueJelly-bg' | 'blossom-bg' | 'leaf-bg';
 export interface ThemeValuesType {
     lightTheme: boolean;
     primary: {
@@ -71,7 +76,14 @@ export const customTheme: Record<AllThemeType, ThemeValuesType> = {
     blossom: {
         lightTheme: true,
         primary: customColors.blossom,
-        borderRadius: 16,
+        borderRadius: 10,
+        compact: false,
+        alpha: 0.5,
+    },
+    greenLeaf: {
+        lightTheme: true,
+        primary: customColors.greenLeaf,
+        borderRadius: 6,
         compact: false,
         alpha: 0.5,
     },
@@ -84,7 +96,7 @@ export const customTheme: Record<AllThemeType, ThemeValuesType> = {
     },
 } as const;
 
-interface StorageState {
+export interface ThemeState {
     presetTheme: AllThemeType;
     lightTheme: boolean;
     navStick: boolean;
@@ -104,9 +116,10 @@ const {
     alpha: systemAlpha,
 } = customTheme.system;
 
-const isLightThemeFlag = localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches);
+// const isLightThemeFlag = localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches);
+const isLightThemeFlag = localStorage.getItem('theme') === 'light';
 
-const initialState: StorageState = {
+const initialState: ThemeState = {
     presetTheme: !('theme' in localStorage)
         ? 'system'
         : isLightThemeFlag

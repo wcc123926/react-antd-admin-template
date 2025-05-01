@@ -22,10 +22,6 @@ const ComposeMail: FC<ComposeMailProps> = ({
 
     const [form] = Form.useForm();
 
-    const {
-        token: { colorBgContainer }
-    } = theme.useToken();
-
     const [emailRecipients, setEmailRecipients] = useState({
         cc: false,
         bcc: false
@@ -65,7 +61,6 @@ const ComposeMail: FC<ComposeMailProps> = ({
             }}
         >
             <Modal
-                style={{ backgroundColor: colorBgContainer }}
                 title={"New Message"}
                 open={openCompose}
                 onOk={handleOk}
@@ -74,10 +69,14 @@ const ComposeMail: FC<ComposeMailProps> = ({
                 onClose={handleClose}
                 centered
                 width={550}
+                height={600}
+            // className='max-h-screen [color-scheme:light] dark:[color-scheme:dark] jiji'
+            // classNames={{ body: `[color-scheme:light] dark:[color-scheme:dark]` }}
             >
                 <Form<EmailFormProps>
                     layout="horizontal"
                     form={form}
+                    labelCol={{ span: 2 }}
                     className='mt-4'
                     onFinish={onComposeFinish}
                     initialValues={{
@@ -93,7 +92,7 @@ const ComposeMail: FC<ComposeMailProps> = ({
                         <Form.Item
                             name="to"
                             label={"To"}
-                            className="m-0 w-full"
+                            className="!m-0 w-full"
                             rules={[
                                 { required: true, message: "Recipient email is required" },
                                 {
@@ -122,7 +121,7 @@ const ComposeMail: FC<ComposeMailProps> = ({
                                     cc: true
                                 }))}
                                 type='text'
-                                className='!bg-transparent p-0 hover:underline'
+                                className='!bg-transparent !p-0 hover:underline'
                             >
                                 Cc
                             </ButtonElm>
@@ -135,18 +134,18 @@ const ComposeMail: FC<ComposeMailProps> = ({
                                     bcc: true
                                 }))}
                                 type='text'
-                                className='!bg-transparent p-0 hover:underline'
+                                className='!bg-transparent !p-0 hover:underline'
                             >
                                 Bcc
                             </ButtonElm>
                         }
                     </div>
 
-                    <Divider className='m-1' />
+                    <Divider className='!m-1' />
 
                     {emailRecipients.cc &&
                         <>
-                            <Form.Item label={"Cc"} name="cc" className="m-0">
+                            <Form.Item label={"Cc"} name="cc" className="!m-0">
                                 <Select
                                     mode="tags"
                                     placeholder='Cc'
@@ -155,13 +154,13 @@ const ComposeMail: FC<ComposeMailProps> = ({
                                     tokenSeparators={[',', ';', ' ']}
                                 />
                             </Form.Item >
-                            <Divider className='m-1' />
+                            <Divider className='!m-1' />
                         </>
                     }
 
                     {emailRecipients.bcc &&
                         <>
-                            <Form.Item label={"Bcc"} name="bcc" className="m-0">
+                            <Form.Item label={"Bcc"} name="bcc" className="!m-0">
                                 <Select
                                     mode="tags"
                                     placeholder='Bcc'
@@ -170,13 +169,13 @@ const ComposeMail: FC<ComposeMailProps> = ({
                                     tokenSeparators={[',', ';', ' ']}
                                 />
                             </Form.Item>
-                            <Divider className='m-1' />
+                            <Divider className='!m-1' />
                         </>
                     }
 
                     <Form.Item
                         name="subject"
-                        className="m-0"
+                        className="!m-0"
                     >
                         <Input
                             className="!outline-none !border-none !border-transparent !shadow-none"
@@ -184,16 +183,16 @@ const ComposeMail: FC<ComposeMailProps> = ({
                             placeholder="Subject"
                         />
                     </Form.Item>
-                    <Divider className='m-1' />
+                    <Divider className='!m-1' />
 
                     <Form.Item
-                        className='mt-3'
+                        className='!mt-3'
                         name="mail"
                     >
                         <QuillElm
                             aria-label="Email Body"
                             placeholder="Compose your email..."
-                            className="email-editor"
+                            className="h-20l"
                         />
                     </Form.Item>
                 </Form>

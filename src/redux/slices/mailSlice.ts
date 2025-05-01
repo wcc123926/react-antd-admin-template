@@ -11,16 +11,19 @@ export interface MailType {
     message: string;
     time: string;
     tag: string;
+    isRead: boolean;
     starred: boolean;
     attachments?: Attachment[]
 };
 
 interface MailState {
-    activeMail: MailType | null
+    activeMail: MailType | null;
+    mailCollapse: boolean;
 }
 
 const initialState: MailState = {
-    activeMail: null
+    activeMail: null,
+    mailCollapse: true,
 }
 
 const mailSlice = createSlice({
@@ -29,12 +32,16 @@ const mailSlice = createSlice({
     reducers: {
         storeActiveMail: (state, action: PayloadAction<MailType | null>) => {
             state.activeMail = action.payload;
-        }
+        },
+        toggleMailCollapse: (state, action: PayloadAction<boolean>) => {
+            state.mailCollapse = action.payload;
+        },
     }
 })
 
 export const {
-    storeActiveMail
+    storeActiveMail,
+    toggleMailCollapse
 } = mailSlice.actions;
 
 export default mailSlice.reducer;

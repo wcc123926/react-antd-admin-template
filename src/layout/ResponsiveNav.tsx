@@ -1,16 +1,16 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Divider, Layout, Menu, MenuProps, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { IoHomeSharp } from "react-icons/io5";
+import { IoAppsSharp, IoHomeSharp } from "react-icons/io5";
 import { TbMessageFilled } from "react-icons/tb";
 import { scrollToTop } from '../utils/helpers';
 import { useAppSelector } from '../redux/store';
-import { RiWechatChannelsLine } from "react-icons/ri";
 import { MdEmail } from "react-icons/md";
 import SuspenseLoading from '../components/Loading/SuspenseLoading';
+import { CiViewTable } from 'react-icons/ci';
+import { FaFolder, FaWpforms } from 'react-icons/fa';
 
 const { Sider } = Layout;
-
 
 const ResponsiveNav = () => {
 
@@ -54,16 +54,16 @@ const ResponsiveNav = () => {
     const menuData = [
         { label: "Dashboard", key: "/", icon: <IoHomeSharp size={20} /> },
         {
-            label: "Applications", key: "applications", icon: <MdEmail size={20} />,
+            label: "Applications", key: "applications", icon: <IoAppsSharp size={20} />,
             children: [
                 { label: "Mail", key: "/applications/mail", icon: <MdEmail size={20} />, },
             ]
         },
         {
-            label: "Pages", key: "pages", icon: <RiWechatChannelsLine size={20} />,
+            label: "Pages", key: "pages", icon: <FaFolder size={20} />,
             children: [
-                { label: "Table", key: "/pages/table", icon: <RiWechatChannelsLine size={20} />, },
-                { label: "Form", key: "/pages/forms", icon: <RiWechatChannelsLine size={20} />, }
+                { label: "Table", key: "/pages/table", icon: <CiViewTable size={20} />, },
+                { label: "Form", key: "/pages/forms", icon: <FaWpforms size={20} />, }
             ]
         },
     ];

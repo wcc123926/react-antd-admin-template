@@ -193,4 +193,12 @@ export default App;
  * 
  * when theme is selected, a predefined values are applied.
  * when any custom changes are made.a theme called custom gets selected.
+ * 
+ * 
+ * NEW OBJECTIVE:
+ *   - allow custom bg image
+ *   - siwtch to activate/deactivate bgImg; 
+ *      - in preset, new property with true value if bgImg is present;
+ *   - blur slider 0 to 100 px
+ * 
  */

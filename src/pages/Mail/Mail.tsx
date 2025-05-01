@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect } from "react";
 import { Layout, theme } from "antd";
-import { useAppDispatch } from "../../redux/store";
+import { useAppDispatch, useAppSelector } from "../../redux/store";
 import { menuCollapse } from "../../redux/slices/storageSlice";
 import SuspenseLoading from "../../components/Loading/SuspenseLoading";
 
@@ -14,14 +14,24 @@ const Mail = () => {
     const dispatch = useAppDispatch();
     const {
         token: {
-            colorBgContainer,
-            colorBgLayout,
-            colorBorder,
+            colorBorder
         }
     } = theme.useToken();
 
+    const collapse = useAppSelector(state => state.storageSlice.collapse);
+
     useEffect(() => {
-        dispatch(menuCollapse(true))
+        if (!collapse) {
+            dispatch(menuCollapse(true));
+            localStorage.setItem("mainAside", "false")
+        }
+    }, [dispatch, collapse])
+
+    useEffect(() => {
+        return () => {
+            const val = localStorage.getItem("mainAside")
+            dispatch(menuCollapse(val === "false" ? false : true));
+        }
     }, [dispatch])
 
 
@@ -32,18 +42,22 @@ const Mail = () => {
             <Content style={{
                 margin: 0,
                 padding: 0,
-                backgroundColor: colorBgLayout,
+                backgroundColor: "transparent",
             }}
-                className="!hidden lg:!flex justify-center items-start w-full overflow-auto"
+                className="!hiddens lg: !flex justify-center items-start w-full h-full overflow-auto"
             >
-                <div style={{ borderColor: colorBorder }} className="w-[256px] h-full">
-                    <Suspense fallback={<SuspenseLoading />}>
+                <div style={{ borderColor: colorBorder }} className="w-s[256px] h-full">
+                    <Suspense fallback={<SuspenseLoading className="min-w-[256px]" />}>
                         <MailFilters />
                     </Suspense>
                 </div>
-                <div style={{ borderColor: colorBorder }} className="reduce-userlist-width flex-grow flex justify-center items-start divide-x ">
-                    <div style={{ borderColor: colorBorder }} className={`w-full min-w-[400px] duration-150`}>
-                        <Suspense fallback={<SuspenseLoading />}>
+                <div style={{ borderColor: colorBorder }}
+                    className="reduce-userlist-width h-full flex-grow flex justify-center items-start divide-x "
+                >
+                    <div style={{ borderColor: colorBorder }}
+                        className={`w-full h-full min-w-[400px] duration-150`}
+                    >
+                        <Suspense fallback={<SuspenseLoading className="min-w-[256px]" />}>
                             <MailListing />
                         </Suspense>
                     </div>
@@ -52,20 +66,20 @@ const Mail = () => {
 
 
             {/* BELOW LG SCREEN CONTENTS */}
-            <Content style={{
+            {/* <Content style={{
                 margin: 0,
                 padding: 0,
-                backgroundColor: colorBgContainer,
+                backgroundColor: "transparent",
             }}
-                className="w-full lg:!hidden content-responsive-height overflow-auto"
+                className="w-full h-full lg:!hidden content-responsive-height overflow-auto"
             >
-                <Layout style={{ borderColor: colorBorder }} className="w-full h-full">
+                <div style={{ borderColor: colorBorder }} className="w-full h-full">
                     <Suspense fallback={<SuspenseLoading />}>
                         <MailListing />
                     </Suspense>
-                </Layout>
+                </div>
 
-            </Content >
+            </Content > */}
 
         </>
     )

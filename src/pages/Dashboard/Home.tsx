@@ -1,4 +1,4 @@
-import { Card, Col, Layout, Row, Typography } from 'antd';
+import { Card, Col, Row, Typography } from 'antd';
 import StackedLineChart from './Charts/StackedLineChart';
 import { PieChartCategory, PieChartStatus } from './Charts/PieChart';
 import React, { Suspense } from 'react';
@@ -37,23 +37,19 @@ const Home = () => {
                 ))}
             </Row>
 
-            <Layout className='mt-8' >
+            <div className='mt-8 overflow-x-auto' >
                 <Suspense fallback={<SuspenseLoading />}>
                     <StackedLineChart />
                 </Suspense>
-            </Layout>
+            </div>
 
             <div className='overflow-auto mt-8 grid grid-cols-[repeat(auto-fill,minmax(410px,1fr))] gap-5'>
-                <Layout>
-                    <Suspense fallback={<SuspenseLoading />}>
-                        <PieChartCategory />
-                    </Suspense>
-                </Layout>
-                <Layout>
-                    <Suspense fallback={<SuspenseLoading />}>
-                        <PieChartStatus />
-                    </Suspense>
-                </Layout>
+                <Suspense fallback={<SuspenseLoading />}>
+                    <PieChartCategory />
+                </Suspense>
+                <Suspense fallback={<SuspenseLoading />}>
+                    <PieChartStatus />
+                </Suspense>
             </div>
 
         </div>

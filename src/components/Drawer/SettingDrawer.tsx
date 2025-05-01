@@ -1,5 +1,5 @@
 import { ColorPicker, Drawer, Form, Slider, Switch, theme } from 'antd'
-import { blossomSelectImg, colorWheelImg, darkSelectImg, defaultSelectImg, leafSelectImg } from '../../assets';
+import { blossomSelectImg, colorWheelImg, darkSelectImg, defaultSelectImg, leafSelectImg, systemSelectImg } from '../../assets';
 import { AllThemeType, BgImgType, customColors, customTheme, setAlpha, setBgImg, setBorderRadius, setCompactMode, setPrimaryColor, ThemeValuesType, toggleNavStick, togglePreset, toggleTheme } from '../../redux/slices/themeSlice';
 import { AggregationColor } from 'antd/es/color-picker/color';
 import { useAppDispatch, useAppSelector } from '../../redux/store';
@@ -23,10 +23,10 @@ interface PreBuiltThemeType {
 };
 
 const themeOptions: PreBuiltThemeType[] = [
-    { label: 'System', key: 'system', imgSrc: defaultSelectImg, value: customTheme.system },
+    { label: 'System', key: 'system', imgSrc: systemSelectImg, value: customTheme.system },
     { label: 'Light', key: 'light', imgSrc: defaultSelectImg, value: customTheme.light },
     { label: 'Dark', key: 'dark', imgSrc: darkSelectImg, value: customTheme.dark },
-    // { label: 'Document', key: 'document', imgSrc: leafSelectImg, value: customTheme.blossom },
+    { label: 'Document', key: 'greenLeaf', imgSrc: leafSelectImg, value: customTheme.greenLeaf },
     { label: 'Blossom', key: 'blossom', imgSrc: blossomSelectImg, value: customTheme.blossom },
     { label: 'Blue Jelly', key: 'blueJelly', imgSrc: leafSelectImg, value: customTheme.blueJelly },
 ];

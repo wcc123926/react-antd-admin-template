@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { theme } from 'antd';
 import ChartWrapper from '../../../components/ChartWrapper';
 import { TooltipComponentOption } from 'echarts/components'
+import { ECBasicOption } from 'echarts/types/dist/shared';
 
 // https://github.com/apache/echarts/issues/14723
 type Unified<T> = Exclude<T, T[]>
@@ -111,7 +112,7 @@ const TicketSales = () => {
     ], []);
 
 
-    const option = useMemo(() => ({
+    const option: ECBasicOption = useMemo(() => ({
         backgroundColor: colorBgContainer,
         dataset: [
             {
@@ -152,8 +153,8 @@ const TicketSales = () => {
             }
         },
         grid: [
-            { top: '90px', bottom: '55%' }, // First grid (for first chart)
-            { top: '60%', } // Second grid (for second chart)
+            { top: '110px', bottom: '55%' }, // First grid (for first chart)
+            { top: '60%' } // Second grid (for second chart)
         ],
         xAxis: [
             { type: 'category', nameLocation: 'middle', gridIndex: 0 }, // First xAxis (for first chart)
@@ -173,12 +174,13 @@ const TicketSales = () => {
                 magicType: { type: ['line', 'bar'] },
                 restore: {},
                 saveAsImage: {}
-            }
+            },
+            // top: 40
         },
         legend: {
             orient: 'horizontal',
             type: 'scroll',
-            top: '30px',
+            top: 40,
             left: 0,
             right: 0,
         },
@@ -219,7 +221,7 @@ const TicketSales = () => {
                         [
                             {
                                 symbol: 'none',
-                                x: '90%',
+                                x: '85%',
                                 yAxis: 'max'
                             },
                             {
@@ -274,7 +276,7 @@ const TicketSales = () => {
                         [
                             {
                                 symbol: 'none',
-                                x: '90%',
+                                x: '85%',
                                 yAxis: 'max',
                             },
                             {
@@ -298,6 +300,7 @@ const TicketSales = () => {
         <ChartWrapper
             option={option}
             height='600px'
+            className='min-w-[600px]'
         />
     );
 };

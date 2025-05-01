@@ -113,18 +113,11 @@ const HeaderComp = () => {
                 </div>
             </Header>
 
-            {/* <Layout
-                className='bg-transparent'
-                style={{
-                    borderRadius: borderRadiusLG
-                }}
-            > */}
             <Content className='h-fit my-6' >
-                <Suspense fallback={<SuspenseLoading />}>
+                <Suspense fallback={<SuspenseLoading className='suspense-height' />}>
                     <Outlet />
                 </Suspense>
             </Content>
-            {/* </Layout> */}
         </>
     )
 }
@@ -353,11 +346,11 @@ const ProfileDropDown = () => {
             )}
         >
             <ButtonElm
-                className='hover:!bg-transparent !px-1'
+                className='hover:!bg-transparent ml-4 !rounded-full'
                 type={"text"}
+                icon={<Avatar size={40} src={'https://i.pravatar.cc/300?img=41'} alt={"Profile"} />}
                 aria-label='Profile'
-            ><Avatar size={40} src={'https://i.pravatar.cc/300?img=41'} alt={"Profile"} />
-            </ButtonElm>
+            />
         </Dropdown>
     )
 };

@@ -8,11 +8,13 @@ import { ECBasicOption } from 'echarts/types/dist/shared';
 interface ChartWrapperProps {
     option: ECBasicOption;
     height?: string | number;
+    className?: string;
 };
 
 const ChartWrapper: React.FC<ChartWrapperProps> = ({
     option,
-    height = "300px"
+    height = "300px",
+    className
 }) => {
 
     const chartRef = useRef<HTMLDivElement>(null);
@@ -20,7 +22,6 @@ const ChartWrapper: React.FC<ChartWrapperProps> = ({
     const {
         token: {
             padding,
-            boxShadow,
             borderRadiusLG,
             colorBgContainer
         },
@@ -72,9 +73,9 @@ const ChartWrapper: React.FC<ChartWrapperProps> = ({
 
     return (
         <div ref={chartRef}
+            className={` overflow-hidden ${className}`}
             style={{
                 backgroundColor: colorBgContainer,
-                boxShadow: boxShadow,
                 padding: padding,
                 borderRadius: borderRadiusLG,
                 width: '100%',
