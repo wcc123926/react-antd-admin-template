@@ -13,6 +13,8 @@ import GapComp from './layout/GapComp';
 import AuthWrapper from './layout/AuthWrapper';
 import { toggleSettingsDrawer } from './redux/slices/tempSlice';
 import Mail from './pages/Mail/Mail';
+import FormPg from './pages/FormPages/FormPg';
+
 
 const SettingDrawer = React.lazy(() => import('./components/Drawer/SettingDrawer'));
 const TablesPg = React.lazy(() => import('./pages/TablePages/TablesPg'));
@@ -110,7 +112,10 @@ const App = () => {
                   <Route element={<GapComp />}>
                     <Route element={<HeaderComp />}>
                       <Route path='/' element={<Home />} />
+
                       <Route path='/pages/table' element={<TablesPg />} />
+                      <Route path='/pages/forms' element={<FormPg />} />
+
                     </Route>
 
                     <Route path='*' element={<NotFound />} />

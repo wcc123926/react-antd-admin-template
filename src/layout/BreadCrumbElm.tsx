@@ -1,16 +1,7 @@
 import { Breadcrumb } from 'antd';
-import { Outlet, useLocation, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { upperFirst } from '../utils/helpers';
-
-const menuItems = [
-  { key: '/', label: 'Dashboard' },
-  { key: '/events-management', label: 'Events Management' },
-  { key: '/tickets-management', label: 'Tickets Management' },
-  { key: '/mass-notification/options', label: 'Options' },
-  { key: '/artists-management', label: 'Artists Management' },
-  { key: '/support', label: 'Support' },
-  { key: '/settings/profile', label: 'Profile' },
-];
+import { menuItems } from '../data/route';
 
 const BreadCrumbElm = () => {
   const location = useLocation();
@@ -18,8 +9,8 @@ const BreadCrumbElm = () => {
 
   const breadcrumbItems = [
     {
-      title: <Link to="/">Home</Link>,
-      key: 'home',
+      title: <Link to="/">Dashboard</Link>,
+      key: '/',
     },
     ...pathSnippets.map((snippet, index) => {
       const url = `/${pathSnippets.slice(0, index + 1).join('/')}`;
@@ -33,9 +24,9 @@ const BreadCrumbElm = () => {
   return (
     <>
       <Breadcrumb items={breadcrumbItems} />
-      <div className='mt-3'>
-        <Outlet />
-      </div>
+      {/* <div className='mt-3'> */}
+      {/* <Outlet /> */}
+      {/* </div> */}
     </>
   );
 };

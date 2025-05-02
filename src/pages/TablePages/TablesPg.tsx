@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Image, Input, Layout, Popconfirm, Select, Space, Table, Tag, theme, Tooltip, Typography } from 'antd';
+import { Image, Input, Popconfirm, Select, Space, Table, Tag, theme, Tooltip, Typography } from 'antd';
 import { EyeOutlined, WarningOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import CustomTable from '../../components/Table/CustomTable';
@@ -7,7 +7,7 @@ import { noData } from '../../utils/helpers';
 import { FcInfo } from 'react-icons/fc';
 import { ButtonElm } from '../../components/Button/ButtonElm';
 import { CiEdit } from 'react-icons/ci';
-import { MdDeleteOutline } from 'react-icons/md';
+import { MdDeleteOutline, MdPowerSettingsNew } from 'react-icons/md';
 
 const { Text, Title } = Typography;
 const { Search } = Input;
@@ -44,7 +44,7 @@ interface Product {
     stock: number;
     rating: number;
     orders: number;
-    productState: 'active' | 'inactive' | 'out_of_stock' | 'discontinued';
+    productState: 'active' | 'inactive' | 'discontinued';
 }
 
 const fakeProducts: Product[] = Array.from({ length: 22 }, (_, index) => {
@@ -61,9 +61,8 @@ const fakeProducts: Product[] = Array.from({ length: 22 }, (_, index) => {
     const rating = Number((Math.random() * 5).toFixed(1));
     const orders = Math.floor(Math.random() * 10000);
 
-    let productState: 'active' | 'inactive' | 'out_of_stock' | 'discontinued';
+    let productState: 'active' | 'inactive' | 'discontinued';
     if (index % 5 === 0) productState = 'discontinued';
-    else if (index % 4 === 0) productState = 'out_of_stock';
     else if (index % 3 === 0) productState = 'inactive';
     else productState = 'active';
 
@@ -340,7 +339,7 @@ const TablesPg = () => {
                                 <Space size="small">
                                     <Tooltip title="Edit">
                                         <ButtonElm style={{ padding: '0 5px' }} type="text">
-                                            <CiEdit size={20} className='cursor-pointer text-blue-600' />
+                                            <CiEdit size={20} className='text-blue-600' />
                                         </ButtonElm>
                                     </Tooltip>
                                     <Tooltip title="Delete">
@@ -349,14 +348,19 @@ const TablesPg = () => {
                                             description="Are you sure you want to delete this product?"
                                         >
                                             <ButtonElm style={{ padding: '0 5px' }} type="text">
-                                                <MdDeleteOutline size={20} className='cursor-pointer text-red-500' />
+                                                <MdDeleteOutline size={20} className='text-red-500' />
                                             </ButtonElm>
                                         </Popconfirm>
                                     </Tooltip>
-                                    <Tooltip title="Apply Discount">
-                                        <ButtonElm style={{ padding: '0 5px' }} type="text">
-                                            <Text className='text-purple-600'>Discount</Text>
-                                        </ButtonElm>
+                                    <Tooltip title="Deactivate">
+                                        <Popconfirm
+                                            title="Deactivate Product"
+                                            description="Are you sure you want to deactivate this product?"
+                                        >
+                                            <ButtonElm style={{ padding: '0 5px' }} type="text">
+                                                <MdPowerSettingsNew size={20} className='text-red-500' />
+                                            </ButtonElm>
+                                        </Popconfirm>
                                     </Tooltip>
                                 </Space>
                             </div>
@@ -367,7 +371,12 @@ const TablesPg = () => {
                                 <Space size="small">
                                     <Tooltip title="Activate">
                                         <ButtonElm style={{ padding: '0 5px' }} type="text">
-                                            <Text className='text-green-600'>Activate</Text>
+                                            <Popconfirm
+                                                title="Activate Product"
+                                                description="Are you sure you want to activate this product?"
+                                            >
+                                                <MdPowerSettingsNew size={20} className='text-green-500' />
+                                            </Popconfirm>
                                         </ButtonElm>
                                     </Tooltip>
                                     <Tooltip title="Delete">
@@ -381,16 +390,6 @@ const TablesPg = () => {
                                         </Popconfirm>
                                     </Tooltip>
                                 </Space>
-                            </div>
-                        );
-                    case 'out_of_stock':
-                        return (
-                            <div className='cell-center'>
-                                <Tooltip title="Restock">
-                                    <ButtonElm style={{ padding: '0 5px' }} type="text">
-                                        <Text className='text-blue-600'>Restock</Text>
-                                    </ButtonElm>
-                                </Tooltip>
                             </div>
                         );
                     case 'discontinued':
@@ -407,7 +406,7 @@ const TablesPg = () => {
 
     return (
         <>
-            <Layout
+            <div
                 style={{
                     background: colorBgContainer,
                     boxShadow: boxShadow,
@@ -460,7 +459,7 @@ const TablesPg = () => {
                         setPageSize={setPageSize}
                     />
                 </div>
-            </Layout>
+            </div>
 
             {/* <TestComp /> */}
         </>

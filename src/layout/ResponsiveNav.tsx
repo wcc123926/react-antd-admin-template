@@ -1,14 +1,11 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Divider, Layout, Menu, MenuProps, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { IoAppsSharp, IoHomeSharp } from "react-icons/io5";
 import { TbMessageFilled } from "react-icons/tb";
 import { scrollToTop } from '../utils/helpers';
 import { useAppSelector } from '../redux/store';
-import { MdEmail } from "react-icons/md";
 import SuspenseLoading from '../components/Loading/SuspenseLoading';
-import { CiViewTable } from 'react-icons/ci';
-import { FaFolder, FaWpforms } from 'react-icons/fa';
+import { menuData } from '../data/route';
 
 const { Sider } = Layout;
 
@@ -49,24 +46,6 @@ const ResponsiveNav = () => {
             type
         } as MenuItem;
     }
-
-
-    const menuData = [
-        { label: "Dashboard", key: "/", icon: <IoHomeSharp size={20} /> },
-        {
-            label: "Applications", key: "applications", icon: <IoAppsSharp size={20} />,
-            children: [
-                { label: "Mail", key: "/applications/mail", icon: <MdEmail size={20} />, },
-            ]
-        },
-        {
-            label: "Pages", key: "pages", icon: <FaFolder size={20} />,
-            children: [
-                { label: "Table", key: "/pages/table", icon: <CiViewTable size={20} />, },
-                { label: "Form", key: "/pages/forms", icon: <FaWpforms size={20} />, }
-            ]
-        },
-    ];
 
     const items = menuData.map((item) =>
         getItem(item.label, item.key, item.icon, item.children)
@@ -120,7 +99,7 @@ const ResponsiveNav = () => {
                     {/* <img
                             src={logoMini}
                             className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
-                            alt="Ola Ticket Mini"
+                            alt=""
                         /> */}
                     <TbMessageFilled
                         className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
@@ -131,7 +110,7 @@ const ResponsiveNav = () => {
                     {/* <img
                             src={logoImg}
                             className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}
-                            alt="Ola Ticket"
+                            alt=""
                         /> */}
                 </div>
                 <Divider style={{ margin: 0, borderColor: "transparent" }} />
@@ -150,10 +129,12 @@ const ResponsiveNav = () => {
             </Sider>
 
 
-            <div className='w-0 findMe flex-grow !min-h-screen'>
-                <Suspense fallback={<SuspenseLoading />}>
-                    <Outlet />
-                </Suspense>
+            <div className='w-0 flex-grow min-h-screen'>
+                <div className='min-res-h'>
+                    <Suspense fallback={<SuspenseLoading />}>
+                        <Outlet />
+                    </Suspense>
+                </div>
 
                 <nav
                     style={{ borderColor: colorBgLayout }}
@@ -166,7 +147,7 @@ const ResponsiveNav = () => {
                         onClick={handleMenuClick}
                         items={items2}
                         style={{ scrollbarWidth: "thin" }}
-                        className={`justify-center flex-1 items-center !pt-2 max-w-screen kokoko [color-scheme:light] dark:[color-scheme:dark] `}
+                        className={`justify-center flex-1 items-center !pt-2 max-w-screen [color-scheme:light] dark:[color-scheme:dark] `}
                     />
                 </nav>
             </div>

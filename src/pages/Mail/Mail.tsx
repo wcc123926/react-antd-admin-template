@@ -47,7 +47,7 @@ const Mail = () => {
                 className="!hiddens lg: !flex justify-center items-start w-full h-full overflow-auto"
             >
                 <div style={{ borderColor: colorBorder }} className="w-s[256px] h-full">
-                    <Suspense fallback={<SuspenseLoading className="min-w-[256px]" />}>
+                    <Suspense fallback={<SuspenseLoading className="min-w-[256px] min-res-h" />}>
                         <MailFilters />
                     </Suspense>
                 </div>
@@ -57,7 +57,7 @@ const Mail = () => {
                     <div style={{ borderColor: colorBorder }}
                         className={`w-full h-full min-w-[400px] duration-150`}
                     >
-                        <Suspense fallback={<SuspenseLoading className="min-w-[256px]" />}>
+                        <Suspense fallback={<SuspenseLoading className="min-w-[256px] min-res-h" />}>
                             <MailListing />
                         </Suspense>
                     </div>

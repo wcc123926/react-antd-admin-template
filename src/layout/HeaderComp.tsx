@@ -6,7 +6,7 @@ import {
     UserOutlined,
 } from '@ant-design/icons';
 import { IoSettingsOutline } from 'react-icons/io5'
-import { Avatar, Badge, Drawer, Dropdown, Layout, List, message, Skeleton, theme, Tooltip } from 'antd'
+import { Avatar, Badge, Divider, Drawer, Dropdown, Layout, List, message, Skeleton, theme, Tooltip } from 'antd'
 import { useAppDispatch, useAppSelector } from '../redux/store';
 import { menuCollapse, updateLatestNotification } from '../redux/slices/storageSlice';
 import { SetStateAction, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +20,7 @@ import advancedFormat from 'dayjs/plugin/advancedFormat'
 import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import { toggleSettingsDrawer } from '../redux/slices/tempSlice';
+import BreadCrumbElm from './BreadCrumbElm';
 
 dayjs.extend(advancedFormat);
 dayjs.extend(relativeTime);
@@ -69,7 +70,7 @@ const HeaderComp = () => {
     return (
         <>
             <Header
-                className={`${navStick ? 'sticky top-3' : ""} mt-3 z-20 !pl-0 !pr-4 flex justify-between items-center`}
+                className={`${navStick ? 'sticky top-3' : ""} mt-3 z-20 !pl-2 !pr-4 flex justify-between items-center`}
                 style={{
                     background: colorBgContainer,
                     boxShadow: navStick ? boxShadowSecondary : 'none',
@@ -77,15 +78,18 @@ const HeaderComp = () => {
                     borderRadius: borderRadius
                 }}
             >
-                <ButtonElm
-                    className='!hidden md:!flex !h-full !justify-center !items-center !aspect-square'
-                    type={"text"}
-                    onClick={() => dispatch(menuCollapse(!collapsed))}
-                    aria-label={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-                    title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-                >{collapsed ? <MenuUnfoldOutlined className='text-base' /> : <MenuFoldOutlined className='text-base' />}
-                </ButtonElm>
+                <div className='flex flex-wrap justify-start items-center gap-3'>
 
+                    <ButtonElm
+                        className='!hidden md:!flex !h-full !justify-center !items-center !aspect-square'
+                        type={"text"}
+                        onClick={() => dispatch(menuCollapse(!collapsed))}
+                        aria-label={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+                        title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+                    >{collapsed ? <MenuUnfoldOutlined className='text-base' /> : <MenuFoldOutlined className='text-base' />}
+                    </ButtonElm>
+                    <BreadCrumbElm />
+                </div>
                 <ButtonElm
                     className='md:!hidden'
                     type="text"
@@ -222,7 +226,7 @@ const NotificationDrawer: React.FC<NotificationDrawer> = ({
 
     const handleNotificationClick = (notification: NotificationType) => {
         console.log('Notification clicked:', notification);
-        message.info("Meow!")
+        message.info(`Meow! ${notification.title}`)
     };
 
     const onClose = () => {
@@ -313,6 +317,17 @@ const ProfileDropDown = () => {
         }
     } = theme.useToken();
 
+    const handleLogout = () => {
+        console.log("logout mutate")
+    }
+
+    const userData = {
+        profileImage: "https://i.pravatar.cc/300?img=41",
+        firstName: "John",
+        lastName: "Doe",
+        emailId: "example@gmail.com",
+    }
+
     return (
         <Dropdown
             trigger={['hover']}
@@ -324,9 +339,45 @@ const ProfileDropDown = () => {
                         borderColor: colorBorder,
                         borderRadius: borderRadius
                     }}
-                    className='min-w-[180px] border overflow-hidden flex flex-col items-start justify-start'
+                    className='p-4 min-w-[300px] border overflow-hidden flex flex-col items-start justify-start'
                 >
+
+                    <div className='w-full flex justify-start items-center gap-3'>
+
+                        {userData?.profileImage ? (
+                            <Avatar size={40} src={userData?.profileImage} className='object-cover' alt={"Profile"} />
+                        ) : (
+                            <Avatar size={40} icon={<UserOutlined />} alt={"Profile"} />
+                        )}
+
+                        <div className='text-left text-base'>
+                            <p>{[userData?.firstName, userData?.lastName].filter(Boolean).join(' ')}</p>
+                            <div>{userData?.emailId}</div>
+                        </div>
+
+                    </div>
+
+                    <Divider className='!my-3' />
+
                     <ButtonElm
+                        icon={<UserOutlined />}
+                        className='w-full !justify-start'
+                        type={"text"}
+                        size='large'
+                        aria-label='View Profile'
+                    >View Profile
+                    </ButtonElm>
+
+                    <ButtonElm
+                        onClick={handleLogout}
+                        icon={<LogoutOutlined />}
+                        className='w-full !justify-start'
+                        type={"text"}
+                        size='large'
+                        aria-label='Log out'
+                    >Log out
+                    </ButtonElm>
+                    {/* <ButtonElm
                         icon={<UserOutlined />}
                         className='w-full !justify-start'
                         type={"text"}
@@ -341,7 +392,7 @@ const ProfileDropDown = () => {
                         size='large'
                         aria-label='Log out'
                     >Log out
-                    </ButtonElm>
+                    </ButtonElm> */}
                 </div>
             )}
         >

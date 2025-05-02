@@ -37,13 +37,17 @@ const Home = () => {
                 ))}
             </Row>
 
-            <div className='mt-8 overflow-x-auto' >
+            <div className='mt-8 overflow-x-auto [color-scheme:light] dark:[color-scheme:dark]'
+                style={{ scrollbarWidth: 'thin' }}
+            >
                 <Suspense fallback={<SuspenseLoading />}>
                     <StackedLineChart />
                 </Suspense>
             </div>
 
-            <div className='overflow-auto mt-8 grid grid-cols-[repeat(auto-fill,minmax(410px,1fr))] gap-5'>
+            <div className='overflow-auto [color-scheme:light] dark:[color-scheme:dark] mt-8 grid grid-cols-[repeat(auto-fill,minmax(410px,1fr))] gap-5'
+                style={{ scrollbarWidth: 'thin' }}
+            >
                 <Suspense fallback={<SuspenseLoading />}>
                     <PieChartCategory />
                 </Suspense>

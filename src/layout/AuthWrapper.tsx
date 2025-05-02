@@ -45,7 +45,7 @@ const AuthWrapper = () => {
 
                 <div className="z-10 w-full absolute top-[200px] 2xl:top-[280px] left-1/2 -translate-x-1/2">
                     <Content>
-                        <Suspense fallback={<SuspenseLoading />}>
+                        <Suspense fallback={<SuspenseLoading className="min-h-screen" />}>
                             <Outlet />
                         </Suspense>
                     </Content>
