@@ -90,7 +90,7 @@ const fakeProducts: Product[] = Array.from({ length: 22 }, (_, index) => {
     return res;
 });
 
-const TablesPg = () => {
+const TablesPg: React.FC = () => {
     const [searchKey, setSearchKey] = useState<string>(sKey.All);
     const [searchVal, setSearchVal] = useState<string>("");
     const [currentPage, setCurrentPage] = useState<number>(1);

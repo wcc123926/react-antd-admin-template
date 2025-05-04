@@ -1,20 +1,21 @@
-import { Empty, Layout, Typography } from 'antd';
+import { Layout, Result } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { ButtonElm } from '../components/Button/ButtonElm';
+import AuthFooter from '../layout/Footer/AuthFooter';
 
 const { Content } = Layout;
-const { Text, Title } = Typography;
 
 const NotFound = () => {
     const navigate = useNavigate();
 
-    const goHome = () => {
-        navigate('/');
+    const goBack = () => {
+        navigate(-1);
     };
 
     return (
-        <Content className="flex-grow w-full flex flex-col justify-center items-center gap-3 h-[80vh]">
-            <Empty
+        <>
+            <Content className="flex-grow w-full flex flex-col justify-center items-center mt-16 gap-3">
+                {/* <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 description={
                     <div>
@@ -26,11 +27,28 @@ const NotFound = () => {
                 }
             />
             <div>
-                <ButtonElm size='large' type="primary" onClick={goHome} className="mt-4">
-                    Back to Home
+                <ButtonElm size='large' type="primary" onClick={goBack} className="mt-4">
+                    Go Back
                 </ButtonElm>
+            </div> */}
+                <Result
+                    status="404"
+                    title="404"
+                    subTitle="Sorry, the page you visited does not exist."
+                    extra={
+                        <ButtonElm
+                            onClick={goBack}
+                            size="large"
+                        >
+                            Go Back
+                        </ButtonElm>
+                    }
+                />
+            </Content>
+            <div className='mt-auto'>
+                <AuthFooter />
             </div>
-        </Content>
+        </>
     );
 };
 

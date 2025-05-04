@@ -9,7 +9,8 @@ const RequireAuth = () => {
 
     const location = useLocation();
     // const [isAuthenticated] = useAuth();
-    const isAuthenticated = true;
+    // const isAuthenticated = true;
+    const isAuthenticated = localStorage.getItem("log") === "x";
 
     if (isAuthenticated === null) {
         return <SuspenseLoading className="h-screen" />;

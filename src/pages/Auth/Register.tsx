@@ -28,6 +28,7 @@ const Register = () => {
             return;
         }
 
+        console.log(values)
         // registerMutate({
         //     email: values.email,
         //     password: values.password

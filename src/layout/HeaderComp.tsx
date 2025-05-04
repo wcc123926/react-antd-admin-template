@@ -21,6 +21,8 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import { toggleSettingsDrawer } from '../redux/slices/tempSlice';
 import BreadCrumbElm from './BreadCrumbElm';
+import { useLogOut } from '../apis/authApi';
+import MainFooter from './Footer/MainFooter';
 
 dayjs.extend(advancedFormat);
 dayjs.extend(relativeTime);
@@ -122,6 +124,8 @@ const HeaderComp = () => {
                     <Outlet />
                 </Suspense>
             </Content>
+
+            <MainFooter />
         </>
     )
 }
@@ -317,8 +321,10 @@ const ProfileDropDown = () => {
         }
     } = theme.useToken();
 
+    const { mutate: logoutMutate } = useLogOut();
+
     const handleLogout = () => {
-        console.log("logout mutate")
+        logoutMutate()
     }
 
     const userData = {

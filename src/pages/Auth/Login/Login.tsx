@@ -1,5 +1,5 @@
 import { Checkbox, Form, FormProps, Input, theme, Typography } from "antd"
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { LoginBody } from "../../../apis/authApi";
 import { ButtonElm } from "../../../components/Button/ButtonElm";
 import { scrollToTop } from "../../../utils/helpers";
@@ -17,9 +17,13 @@ const Login = () => {
         token: { colorBgContainer, boxShadow, borderRadius }
     } = theme.useToken();
 
+    const navigate = useNavigate();
+
     const onFormFinish: FormProps<LoginFormProps>["onFinish"] = async (values) => {
         //    Login Logic
         console.log(values)
+        localStorage.setItem("log", 'x')
+        navigate('/')
     };
 
     const handleNavToRegisger = () => {
@@ -122,6 +126,9 @@ const Login = () => {
                     </div>
                 </Form>
 
+                <Text type="secondary" className="text-center">
+                    (Note: This is a frontend template. Any input will allow login for demonstration purposes.)
+                </Text>
 
                 <Text className="mt-6 font-medium">
                     <Text type="secondary">Don't have an account?{" "}</Text>

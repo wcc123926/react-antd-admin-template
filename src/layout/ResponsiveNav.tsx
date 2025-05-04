@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Divider, Layout, Menu, MenuProps, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { TbMessageFilled } from "react-icons/tb";
 import { scrollToTop } from '../utils/helpers';
 import { useAppSelector } from '../redux/store';
 import SuspenseLoading from '../components/Loading/SuspenseLoading';
@@ -101,12 +100,20 @@ const ResponsiveNav = () => {
                             className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
                             alt=""
                         /> */}
-                    <TbMessageFilled
+                    {/* <TbMessageFilled
                         className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
                     />
                     <TbMessageFilled
                         className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}
-                    />
+                    /> */}
+
+                    <div className={`flex justify-center items-center px-4 absolute top-0 left-0 w-full h-full transition-all duration-300 ${collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}>
+                        <span className='text-4xl font-bold select-none'>T</span>
+                    </div>
+
+                    <div className={`flex justify-center items-center px-4 absolute top-0 left-0 w-full h-full transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}>
+                        <span className='text-4xl font-medium select-none'>Template</span>
+                    </div>
                     {/* <img
                             src={logoImg}
                             className={`px-4 absolute top-0 left-0 w-full h-full object-contain transition-all duration-300 ${collapsed ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}

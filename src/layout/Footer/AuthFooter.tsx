@@ -39,7 +39,7 @@ const AuthFooter = () => {
                     </div>
                     <div className="w-full flex justify-center items-center">
                         <Text type="secondary" className="text-center !text-base">
-                            © {new Date().getFullYear()} Your Company Name. All rights reserved.
+                            © 2025 Chai Keshab. Crafted with care.
                         </Text>
                     </div>
                 </div>

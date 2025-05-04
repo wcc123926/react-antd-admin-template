@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useMemo } from 'react';
 import { Route, Routes } from 'react-router-dom'
-import { ConfigProvider, FloatButton, theme } from 'antd';
+import { ConfigProvider, FloatButton, theme, App as AntApp } from 'antd';
 import { useAppSelector } from './redux/store';
 import { SettingOutlined } from '@ant-design/icons';
 import { useDispatch } from 'react-redux';
@@ -14,6 +14,7 @@ import AuthWrapper from './layout/AuthWrapper';
 import { toggleSettingsDrawer } from './redux/slices/tempSlice';
 import Mail from './pages/Mail/Mail';
 import FormPg from './pages/FormPages/FormPg';
+import MessageProviderContent from './context/MessageContext';
 
 
 const SettingDrawer = React.lazy(() => import('./components/Drawer/SettingDrawer'));
@@ -77,56 +78,59 @@ const App = () => {
           }
         }}
       >
+        <AntApp>
+          <MessageProviderContent>
+            <div className={bgImg && `bg-image-before ${bgImg}`}></div>
 
-        <div className={bgImg && `bg-image-before ${bgImg}`}></div>
+            <div className={`min-h-screen`}
+              style={{
+                color: colorText
+              }}
+            >
+              <FloatButton
+                onClick={handleOpenSettingsDrawer}
+                type="primary"
+                style={{ insetInlineEnd: 24 }}
+                icon={<SettingOutlined />}
+              />
 
-        <div className={`min-h-screen`}
-          style={{
-            color: colorText
-          }}
-        >
-          <FloatButton
-            onClick={handleOpenSettingsDrawer}
-            type="primary"
-            style={{ insetInlineEnd: 24 }}
-            icon={<SettingOutlined />}
-          />
+              <Suspense fallback={<></>}>
+                <SettingDrawer />
+              </Suspense>
 
-          <Suspense fallback={<></>}>
-            <SettingDrawer />
-          </Suspense>
+              <Suspense fallback={<SuspenseLoading className='h-screen' />}>
+                <Routes>
 
-          <Suspense fallback={<SuspenseLoading className='h-screen' />}>
-            <Routes>
-
-              <Route element={<AuthWrapper />}>
-                <Route path='/auth/register' element={<Register />} />
-                <Route path='/auth/login' element={<Login />} />
-              </Route>
-
-              <Route element={<RequireAuth />}>
-                <Route element={<ResponsiveNav />}>
-
-                  <Route path='/applications/mail' element={<Mail />} />
-
-                  <Route element={<GapComp />}>
-                    <Route element={<HeaderComp />}>
-                      <Route path='/' element={<Home />} />
-
-                      <Route path='/pages/table' element={<TablesPg />} />
-                      <Route path='/pages/forms' element={<FormPg />} />
-
-                    </Route>
-
-                    <Route path='*' element={<NotFound />} />
+                  <Route element={<AuthWrapper />}>
+                    <Route path='/auth/register' element={<Register />} />
+                    <Route path='/auth/login' element={<Login />} />
                   </Route>
-                </Route>
-              </Route>
+                  <Route path='*' element={<NotFound />} />
 
-            </Routes>
-          </Suspense>
+                  <Route element={<RequireAuth />}>
+                    <Route element={<ResponsiveNav />}>
 
-        </div>
+                      <Route path='/applications/mail' element={<Mail />} />
+
+                      <Route element={<GapComp />}>
+                        <Route element={<HeaderComp />}>
+                          <Route path='/' element={<Home />} />
+
+                          <Route path='/pages/table' element={<TablesPg />} />
+                          <Route path='/pages/forms' element={<FormPg />} />
+
+                        </Route>
+                      </Route>
+                    </Route>
+                  </Route>
+
+                </Routes>
+              </Suspense>
+
+            </div>
+
+          </MessageProviderContent>
+        </AntApp>
       </ConfigProvider>
     </ >
   )

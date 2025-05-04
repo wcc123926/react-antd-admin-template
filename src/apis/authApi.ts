@@ -159,6 +159,7 @@ export const useLogOut = () => {
         mutationFn: logOut,
         onSuccess: () => {
             navigate(`/auth/login`, { replace: true });
+            localStorage.removeItem("log")
         },
         onError: (err) => {
             console.log(err)

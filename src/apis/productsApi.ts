@@ -16,7 +16,7 @@ export type ProductsResponse = {
     hasNext: boolean
 }
 export const getProducts = async (params: GetNotificationParams): Promise<ProductsResponse> => {
-    // console.log(params)
+    console.log(params)
     const productsTest: ProductType[] = [
         {
             id: 2660,

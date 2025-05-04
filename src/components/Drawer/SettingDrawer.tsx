@@ -216,8 +216,8 @@ const SettingDrawer: React.FC = () => {
                 layout='vertical'
                 label="Transparency"
                 help="Set to 1 for solid backgrounds; 0.5 is recommended when using background images."
-            // name="alpha"
-            // className='!mb-2'
+                // name="alpha"
+                className='!pb-6 !mb-0'
             >
                 <Slider
                     onChange={(v) => setLocalAlpha(v)}

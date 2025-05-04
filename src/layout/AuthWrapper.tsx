@@ -1,7 +1,6 @@
 import { Layout } from "antd"
-import { Link, Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import AuthFooter from "./Footer/AuthFooter";
-import { logoImg } from "../assets";
 import { useAppSelector } from "../redux/store";
 import { imgFileByBgClass } from "../redux/slices/themeSlice";
 import SuspenseLoading from "../components/Loading/SuspenseLoading";
@@ -11,10 +10,18 @@ const { Content } = Layout;
 
 const AuthWrapper = () => {
 
+    const navigate = useNavigate();
+
     const lightTheme = useAppSelector((state) => state.themeSlice.lightTheme);
     const bgImg = useAppSelector((state) => state.themeSlice.bgImg);
 
     const toBeUsedImg = imgFileByBgClass.get(bgImg);
+
+    const handleNavToHome = () => {
+        if (localStorage.getItem("log") === "x") {
+            navigate('/')
+        }
+    }
 
     return (
         <>
@@ -34,9 +41,9 @@ const AuthWrapper = () => {
 
                     <div className="z-10 relative p-4">
                         <div className="w-fit">
-                            <Link to={'/'} className="w-fit">
-                                <img className="w-36 asp object-contain" src={logoImg} alt="Logo" />
-                            </Link>
+                            <div role="button" onClick={handleNavToHome} className={`cursor-pointer w-full h-full transition-all duration-300`}>
+                                <span className='text-4xl font-medium select-none !text-white'>Template</span>
+                            </div>
                         </div>
                         <div></div>
 
