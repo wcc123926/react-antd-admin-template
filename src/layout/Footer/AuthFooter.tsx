@@ -19,7 +19,7 @@ const links = [
 const AuthFooter = () => {
     return (
         <>
-            <Footer className="mt-16 w-full !p-6">
+            <Footer className="!pt-24 w-full !p-6">
                 <div className="w-full max-w-7xl mx-auto space-y-6">
                     <ul className="flex flex-wrap justify-center gap-x-6">
                         {links.map(({ label, path }) => (

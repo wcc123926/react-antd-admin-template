@@ -13,7 +13,7 @@ const links = [
 const MainFooter = () => {
     return (
         <>
-            <Footer style={{ padding: "0.75rem 0" }}>
+            <Footer style={{ padding: "0.75rem 0.5rem", backgroundColor: "transparent" }}>
                 <div className="w-full flex flex-wrap justify-around lg:justify-between items-center gap-x-3">
 
                     <div className="flex justify-center items-center">

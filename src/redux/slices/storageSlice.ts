@@ -12,7 +12,7 @@ interface StorageState {
 
 const initialState: StorageState = {
     data: null,
-    collapse: true,
+    collapse: false,
     latestNotification: {
         id: null,
         time: null

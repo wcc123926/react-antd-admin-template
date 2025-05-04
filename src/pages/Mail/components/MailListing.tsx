@@ -544,60 +544,27 @@ const MailDetail: React.FC<MailDetailProps> = ({
     };
 
     const emailData = {
-        from: { name: "Bug Slayer", email: "bug.slayer@example.com" },
-        to: "code.wizard@example.com",
+        from: { name: "Coffee Cat", email: "coffee.cat@example.com" },
+        to: "free.coffee@inyourdreams.com",
         date: "2025-04-20T04:20:00Z",
-        subject: "Your Code Just Leveled Up!",
+        subject: "Where is my coffee?!",
         mailedBy: "dev.mail.com",
         signedBy: "auth.dev.com",
         content: `
             <div style="font-family: 'Roboto', Arial, sans-serif; margin: 0 auto; background-color: #FFF; ">
-                <img src="https://ci3.googleusercontent.com/meips/ADKq_NbpWxaBrWO-sfIVMTrRAX0CJ94SIjW6G0kWM2N6Qi-KefS2d5WrS6aQLIupufQRHP9hdMNci-gcAVXv9yXx0ZwHlocz51spvxiu0B1QaOBVFTRxBB2D_mL2pYeCTlMn0h8=s0-d-e1-ft#https://cdn.smartlink.intlgame.com/mjml-email/pubg/20250328/img/pic1_en.jpg" alt="Anime character defeating a bug"  />
-                <h1 style="text-align: center; color: #2c3e50; font-size: 32px; margin-bottom: 10px;">Your Code Just Leveled Up!</h1>
-                <p style="text-align: center; color: #7f8c8d; font-size: 16px; margin-bottom: 30px;">Ever feel like your bugs are straight-up anime villains? We got you. Scroll down for some dev wisdom with a twist.</p>
-    
-                <!-- Main Content: Developer Struggles with Anime Vibes -->
-                <div style="background-color: #fff; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
-                    <h2 style="color: #e74c3c; font-size: 24px; margin-bottom: 15px;">When Your Code Fights Back</h2>
-                    <p style="color: #34495e; font-size: 16px; line-height: 1.6;">You’re deep in the zone, crushing that feature, when suddenly—a wild bug appears. It’s like facing a final boss with no save points. But chill, we’ve got the ultimate power-up for you.</p>
-                    <div style="text-align: center; margin: 20px 0;">
-                        <p style="font-style: italic; color: #7f8c8d; margin-top: 10px;">“Defeating bugs like it’s the final arc.”</p>
-                    </div>
-                </div>
-    
-                <!-- Motivational Section -->
-                <div style="background-color: #ecf0f1; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
-                    <h2 style="color: #27ae60; font-size: 24px; margin-bottom: 15px;">Dev Wisdom of the Day</h2>
-                    <p style="color: #2c3e50; font-size: 16px; line-height: 1.6;">“It’s not a bug, it’s a feature... said every dev ever, right before rage-quitting to watch anime.”</p>
-                    <div style="text-align: center; margin: 20px 0;">
-                        <img src="https://i.ibb.co/5vX3dYj/anime-dev-motivation.jpg" alt="Anime character with a motivational quote" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" />
-                        <p style="font-style: italic; color: #7f8c8d; margin-top: 10px;">“When the stack overflows, so does my patience.”</p>
-                    </div>
-                </div>
-    
-                <!-- Fake Error Message -->
-                <div style="background-color: #2c3e50; color: #ecf0f1; padding: 20px; border-radius: 10px; margin-bottom: 25px; text-align: center;">
-                    <h2 style="color: #e74c3c; font-size: 22px; margin-bottom: 10px;">Error 418: I’m a Teapot</h2>
-                    <p style="font-size: 16px; line-height: 1.6;">Your code has triggered an ancient curse. Please perform a ritual (or just <code style="background-color: #34495e; padding: 2px 6px; border-radius: 4px;">git reset --hard</code>) to appease the spirits.</p>
-                    <img src="https://i.ibb.co/2d3mY4W/anime-error-message.jpg" alt="Anime-style error message" style="max-width: 100%; border-radius: 8px; margin-top: 15px;" />
-                </div>
-    
-                <!-- Footer -->
-                <footer style="text-align: center; color: #7f8c8d; font-size: 14px; margin-top: 40px; border-top: 1px solid #bdc3c7; padding-top: 20px;">
-                    <p>Need more dev humor? Check out <a href="https://dev.to/" target="_blank" style="color: #2980b9; text-decoration: none;">DEV Community</a> or just stare at your IDE until inspiration strikes.</p>
-                </footer>
+                <img src="https://preview.redd.it/0xjhfignbbla1.jpg?width=640&crop=smart&auto=webp&s=1bb1758adb1cbba5acacec2efd581d0bfd709829" width="800" alt="Anime character defeating a bug"  />
             </div>
         `
     };
 
 
     const emailDetails = [
-        { header: "Reply-to:", content: "MemeGuard <reply@memes.com>" },
-        { header: "To:", content: "fellowmemer@gmail.com" },
+        { header: "Reply-to:", content: "Coffee Cat <reply@memes.com>" },
+        { header: "To:", content: "free.coffee@inyourdreams.com" },
         { header: "Date:", content: "Apr 20, 2025, 4:20 AM" },
-        { header: "Subject:", content: "Is Your PC Ready for the Meme-pocalypse?... Extended Warranty for Your Graphics Card Inside" },
-        { header: "Mailed-by:", content: "bounce.memes.com" },
-        { header: "Signed-by:", content: "memes.com" },
+        { header: "Subject:", content: "Where is my coffee?!" },
+        { header: "Mailed-by:", content: "tea.com" },
+        { header: "Signed-by:", content: "tea.com" },
         { header: "Security:", content: "Standard encryption (TLS)" },
     ];
 

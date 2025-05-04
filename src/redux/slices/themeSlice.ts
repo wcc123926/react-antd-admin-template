@@ -88,11 +88,11 @@ export const customTheme: Record<AllThemeType, ThemeValuesType> = {
         alpha: 0.5,
     },
     blueJelly: {
-        lightTheme: true,
+        lightTheme: false,
         primary: customColors.blueJelly,
         borderRadius: 6,
         compact: false,
-        alpha: 0.5,
+        alpha: 0.7,
     },
 } as const;
 

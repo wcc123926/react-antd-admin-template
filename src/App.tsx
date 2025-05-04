@@ -84,7 +84,7 @@ const App = () => {
 
             <div className={`min-h-screen`}
               style={{
-                color: colorText
+                color: colorText,
               }}
             >
               <FloatButton
@@ -101,11 +101,11 @@ const App = () => {
               <Suspense fallback={<SuspenseLoading className='h-screen' />}>
                 <Routes>
 
+                  <Route path='*' element={<NotFound />} />
                   <Route element={<AuthWrapper />}>
                     <Route path='/auth/register' element={<Register />} />
                     <Route path='/auth/login' element={<Login />} />
                   </Route>
-                  <Route path='*' element={<NotFound />} />
 
                   <Route element={<RequireAuth />}>
                     <Route element={<ResponsiveNav />}>

@@ -37,7 +37,7 @@ const AuthWrapper = () => {
                         backgroundPosition: 'center',
                     }}
                 >
-                    <div className="absolute inset-0 z-[5] bg-black/30" />
+                    <div className={`absolute inset-0 z-[5] ${lightTheme ? "bg-black/30" : "bg-black/60"}`} />
 
                     <div className="z-10 relative p-4">
                         <div className="w-fit">
