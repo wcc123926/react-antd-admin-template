@@ -22,8 +22,9 @@ const Login = () => {
     const onFormFinish: FormProps<LoginFormProps>["onFinish"] = async (values) => {
         //    Login Logic
         console.log(values)
-        localStorage.setItem("log", 'x')
-        navigate('/')
+        localStorage.setItem("log", 'x');
+        navigate('/');
+        scrollToTop()
     };
 
     const handleNavToRegisger = () => {
