@@ -31,7 +31,7 @@ interface SeriesType {
 
 const { booked, remaining, sales, total, event } = seriesNames;
 
-const TicketSales = () => {
+const StackedLineChart = () => {
 
     const {
         token: { colorBgContainer }
@@ -305,4 +305,4 @@ const TicketSales = () => {
     );
 };
 
-export default TicketSales;
+export default StackedLineChart;

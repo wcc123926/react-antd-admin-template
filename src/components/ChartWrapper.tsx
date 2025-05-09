@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { theme } from 'antd';
 import { debounce } from 'lodash';
 import { useAppSelector } from '../redux/store';
-import * as echarts from 'echarts';
 import { ECBasicOption } from 'echarts/types/dist/shared';
+import * as echarts from 'echarts';
 
 interface ChartWrapperProps {
     option: ECBasicOption;

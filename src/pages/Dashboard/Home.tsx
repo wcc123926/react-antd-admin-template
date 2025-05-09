@@ -1,9 +1,10 @@
 import { Card, Col, Row, Typography } from 'antd';
-import StackedLineChart from './Charts/StackedLineChart';
-import { PieChartCategory, PieChartStatus } from './Charts/PieChart';
 import React, { Suspense } from 'react';
+import SuspenseLoading from '../../components/Loading/SuspenseLoading';
 
-const SuspenseLoading = React.lazy(() => import('../../components/Loading/SuspenseLoading'));
+const PieChartStatus = React.lazy(() => import('./Charts/PieChartStatus'));
+const PieChartCategory = React.lazy(() => import('./Charts/PieCategory'));
+const StackedLineChart = React.lazy(() => import('./Charts/StackedLineChart'));
 
 const { Title, Text } = Typography;
 

@@ -4,17 +4,19 @@ import { ConfigProvider, FloatButton, theme, App as AntApp } from 'antd';
 import { useAppSelector } from './redux/store';
 import { SettingOutlined } from '@ant-design/icons';
 import { useDispatch } from 'react-redux';
+import { toggleSettingsDrawer } from './redux/slices/tempSlice';
+import MessageProviderContent from './context/MessageContext';
 
 import SuspenseLoading from './components/Loading/SuspenseLoading';
-import RequireAuth from './layout/RequireAuth';
-import ResponsiveNav from './layout/ResponsiveNav';
-import HeaderComp from './layout/HeaderComp';
-import GapComp from './layout/GapComp';
-import AuthWrapper from './layout/AuthWrapper';
-import { toggleSettingsDrawer } from './redux/slices/tempSlice';
-import Mail from './pages/Mail/Mail';
-import FormPg from './pages/FormPages/FormPg';
-import MessageProviderContent from './context/MessageContext';
+
+const RequireAuth = React.lazy(() => import('./layout/RequireAuth'));
+const ResponsiveNav = React.lazy(() => import('./layout/ResponsiveNav'));
+const HeaderComp = React.lazy(() => import('./layout/HeaderComp'));
+const GapComp = React.lazy(() => import('./layout/GapComp'));
+const AuthWrapper = React.lazy(() => import('./layout/AuthWrapper'));
+
+const Mail = React.lazy(() => import('./pages/Mail/Mail'));
+const FormPg = React.lazy(() => import('./pages/FormPages/FormPg'));
 
 
 const SettingDrawer = React.lazy(() => import('./components/Drawer/SettingDrawer'));

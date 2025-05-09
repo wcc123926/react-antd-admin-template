@@ -60,8 +60,6 @@ const HeaderComp = () => {
         }
     } = theme.useToken();
 
-    // const [openSettings, setOpenSettings] = useState(false);
-
     const collapsed = useAppSelector((state) => state.storageSlice.collapse);
     const navStick = useAppSelector((state) => state.themeSlice.navStick);
 
