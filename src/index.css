@@ -57,7 +57,7 @@ body {
 }
 
 .min-main-h {
-    min-height: calc(100vh - 173px) !important;
+    min-height: calc(100vh - 180px) !important;
 }
 
 /*******************************************************************************************/
