@@ -119,13 +119,15 @@ const HeaderComp = () => {
                 </div>
             </Header>
 
-            <Content className='h-fit my-6' >
+            <Content className='h-fit min-main-h my-6' >
                 <Suspense fallback={<SuspenseLoading className='suspense-height' />}>
                     <Outlet />
                 </Suspense>
             </Content>
 
-            <MainFooter />
+            <div className={'mt-auto'}>
+                <MainFooter />
+            </div>
         </>
     )
 }
