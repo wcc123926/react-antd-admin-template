@@ -6,7 +6,7 @@ import {
     UserOutlined,
 } from '@ant-design/icons';
 import { IoSettingsOutline } from 'react-icons/io5'
-import { Avatar, Badge, Divider, Drawer, Dropdown, Layout, List, message, Skeleton, theme, Tooltip } from 'antd'
+import { Avatar, Badge, Divider, Drawer, Dropdown, Layout, List, Skeleton, theme, Tooltip } from 'antd'
 import { useAppDispatch, useAppSelector } from '../redux/store';
 import { menuCollapse, updateLatestNotification } from '../redux/slices/storageSlice';
 import { SetStateAction, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,6 +23,7 @@ import { toggleSettingsDrawer } from '../redux/slices/tempSlice';
 import BreadCrumbElm from './BreadCrumbElm';
 import { useLogOut } from '../apis/authApi';
 import MainFooter from './Footer/MainFooter';
+import { useMessageAnt } from '../context/MessageContext';
 
 dayjs.extend(advancedFormat);
 dayjs.extend(relativeTime);
@@ -212,6 +213,7 @@ const NotificationDrawer: React.FC<NotificationDrawer> = ({
 }) => {
 
     const { token: { colorBorder } } = theme.useToken();
+    const messageAnt = useMessageAnt();
 
     const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
@@ -230,7 +232,7 @@ const NotificationDrawer: React.FC<NotificationDrawer> = ({
 
     const handleNotificationClick = (notification: NotificationType) => {
         console.log('Notification clicked:', notification);
-        message.info(`Meow! ${notification.title}`)
+        messageAnt.info(`Meow! ${notification.title}`)
     };
 
     const onClose = () => {

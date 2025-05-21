@@ -14,6 +14,16 @@ export interface MenuConfigItem {
 
 export const menuConfig: MenuConfigItem[] = [
     { label: "Dashboard", key: "/", icon: <IoHomeSharp size={20} /> },
+
+    {
+        label: "Pages",
+        key: "pages",
+        icon: <FaFolder size={20} />,
+        children: [
+            { label: "Table", key: "/pages/table", icon: <CiViewTable size={20} /> },
+            { label: "Form", key: "/pages/forms", icon: <FaWpforms size={20} /> },
+        ]
+    },
     {
         label: "Applications",
         key: "applications",
@@ -24,15 +34,6 @@ export const menuConfig: MenuConfigItem[] = [
                 key: "/applications/mail",
                 icon: <MdEmail size={20} />
             },
-        ]
-    },
-    {
-        label: "Pages",
-        key: "pages",
-        icon: <FaFolder size={20} />,
-        children: [
-            { label: "Table", key: "/pages/table", icon: <CiViewTable size={20} /> },
-            { label: "Form", key: "/pages/forms", icon: <FaWpforms size={20} /> },
         ]
     },
     {

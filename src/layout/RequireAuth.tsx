@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { useLocation, Navigate, Outlet } from "react-router-dom"
-import SuspenseLoading from "../components/Loading/SuspenseLoading";
+import InitialSusLoading from "../components/Loading/InitialSusLoading";
 // import useAuth from "../hooks/useAuth";
 // import Cookies from "js-cookie";
 
@@ -13,7 +13,7 @@ const RequireAuth = () => {
     const isAuthenticated = localStorage.getItem("log") === "x";
 
     if (isAuthenticated === null) {
-        return <SuspenseLoading className="h-screen" />;
+        return <InitialSusLoading className="h-screen" />;
     }
 
     if (!isAuthenticated) {
@@ -21,7 +21,7 @@ const RequireAuth = () => {
     }
 
     return (
-        <Suspense fallback={<SuspenseLoading className="h-screen" />}>
+        <Suspense fallback={<InitialSusLoading className="h-screen" />}>
             <Outlet />
         </Suspense>
     );

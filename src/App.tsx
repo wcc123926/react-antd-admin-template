@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import { toggleSettingsDrawer } from './redux/slices/tempSlice';
 import MessageProviderContent from './context/MessageContext';
 
-import SuspenseLoading from './components/Loading/SuspenseLoading';
+import InitialSusLoading from './components/Loading/InitialSusLoading';
 
 const RequireAuth = React.lazy(() => import('./layout/RequireAuth'));
 const ResponsiveNav = React.lazy(() => import('./layout/ResponsiveNav'));
@@ -100,7 +100,7 @@ const App = () => {
                 <SettingDrawer />
               </Suspense>
 
-              <Suspense fallback={<SuspenseLoading className='h-screen' />}>
+              <Suspense fallback={<InitialSusLoading className='h-screen' />}>
                 <Routes>
 
                   <Route path='*' element={<NotFound />} />
