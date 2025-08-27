@@ -2,8 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 // import { handleError, showMessage } from "../utils/helpers";
 // import { useAppDispatch } from "../redux/store";
-// import { supabase } from "../supabaseClient";
-// import { AuthError } from "@supabase/supabase-js";
 
 // Register
 /*********************************************** ***********************************************/
@@ -16,14 +14,6 @@ export type LoginBody = RegisterBody;
 
 
 const registerApi = async (body: RegisterBody) => {
-    // const { data, error } = await supabase.auth.signUp({
-    //     ...body,
-    //     options: {
-    //         emailRedirectTo: 'http://192.168.1.65:5173/welcome',
-    //     },
-    // })
-    // if (error) throw error;
-    // return data;
     console.log(body)
     return null
 };
@@ -146,8 +136,6 @@ export const useRegisterApi = () => {
 // type UidType = Pick<User, "uid">;
 
 export const logOut = async () => {
-    // const { error } = await supabase.auth.signOut()
-    // if (error) throw error;
     return null
 };
 
@@ -170,7 +158,6 @@ export const useLogOut = () => {
 /***Get User******************************************** ***********************************************/
 
 export const getUser = async () => {
-    // const { data: { user } } = await supabase.auth.getUser();
     // return user
     return null
 };

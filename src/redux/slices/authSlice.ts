@@ -1,8 +1,7 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
-import { Session } from "@supabase/supabase-js";
 
 interface InitialState {
-    user: Session | null;
+    user: unknown | null;
 }
 
 const initialState: InitialState = {
@@ -13,7 +12,7 @@ const authSlice = createSlice({
     name: "authSlice",
     initialState: initialState,
     reducers: {
-        storeUser: (state, action: PayloadAction<Session | null>) => {
+        storeUser: (state, action: PayloadAction<unknown | null>) => {
             return {
                 ...state,
                 user: action.payload,

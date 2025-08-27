@@ -23,14 +23,15 @@ const Mail = () => {
     useEffect(() => {
         if (!collapse) {
             dispatch(menuCollapse(true));
-            localStorage.setItem("mainAside", "false")
+            sessionStorage.setItem("mainAside", "false");
         }
     }, [dispatch, collapse])
 
     useEffect(() => {
         return () => {
-            const val = localStorage.getItem("mainAside")
+            const val = sessionStorage.getItem("mainAside");
             dispatch(menuCollapse(val === "false" ? false : true));
+            sessionStorage.removeItem("mainAside");
         }
     }, [dispatch])
 

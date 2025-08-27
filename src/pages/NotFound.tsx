@@ -17,27 +17,13 @@ const NotFound = () => {
     };
 
     return (
-        <>
+        <div style={{ backgroundColor: colorBgLayout }}
+            className='min-h-screen flex flex-col justify-between items-center w-full'
+        >
             <Content
-                style={{ backgroundColor: colorBgLayout }}
+                style={{ backgroundColor: 'transparent' }}
                 className="flex-grow w-full bg-amber-600 !h-full flex flex-col justify-center items-center pt-16 gap-3"
             >
-                {/* <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={
-                    <div>
-                        <Title level={1} className='font-semibold text-xl'>404</Title>
-                        <Text type='secondary' className='!text-base'>
-                            Sorry, the page you visited does not exist.
-                        </Text>
-                    </div>
-                }
-            />
-            <div>
-                <ButtonElm size='large' type="primary" onClick={goBack} className="mt-4">
-                    Go Back
-                </ButtonElm>
-            </div> */}
                 <Result
                     status="404"
                     title="404"
@@ -52,10 +38,10 @@ const NotFound = () => {
                     }
                 />
             </Content>
-            <div className='pt-austo'>
+            <div className='w-full'>
                 <AuthFooter />
             </div>
-        </>
+        </div>
     );
 };
 

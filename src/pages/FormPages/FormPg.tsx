@@ -4,6 +4,7 @@ import { ButtonElm } from "../../components/Button/ButtonElm";
 import { noData } from "../../utils/helpers";
 import { FormFieldsType, useAddMultiPageForm } from "../../apis/formApi";
 import { useSearchParams } from "react-router-dom";
+import dayjs from "dayjs";
 
 const { Title, Text } = Typography;
 
@@ -61,7 +62,10 @@ const FormUserInfo = () => {
                 <Row gutter={16}>
                     <Col xs={24} sm={12}>
                         <Form.Item label="Date of Birth" name="dob">
-                            <DatePicker style={{ width: '100%' }} />
+                            <DatePicker
+                                style={{ width: '100%' }}
+                                disabledDate={(current) => current && current > dayjs().endOf("day")}
+                            />
                         </Form.Item>
                     </Col>
 
@@ -225,66 +229,67 @@ const FormPgThree = () => {
 const ConfirmDetails: React.FC<{ values: Partial<FormFieldsType> }> = ({
     values
 }) => {
+    console.log(values)
 
     const items: DescriptionsProps['items'] = [
         {
             key: 'fname',
             label: 'First Name',
-            children: noData(values.fname),
+            children: noData(values?.fname),
         },
         {
             key: 'lname',
             label: 'Last Name',
-            children: noData(values.lname),
+            children: noData(values?.lname),
         },
         {
             key: 'dob',
             label: 'Date of Birth',
-            children: noData(values.dob),
+            children: values?.dob ? dayjs(values.dob).format("YYYY-MM-DD") : noData(values?.dob)
         },
         {
             key: 'email',
             label: 'Account Email',
-            children: noData(values.email),
+            children: noData(values?.email),
         },
         {
             key: 'publicEmail',
             label: 'Public Email',
             span: "filled",
-            children: noData(values.publicEmail),
+            children: noData(values?.publicEmail),
         },
         {
             key: 'address1',
             label: 'Address 1',
             span: "filled",
-            children: noData(values.address1),
+            children: noData(values?.address1),
         },
         {
             key: 'address2',
             label: 'Address 2',
             span: "filled",
-            children: noData(values.address2),
+            children: noData(values?.address2),
         },
         {
             key: 'city',
             label: 'City',
-            children: noData(values.city),
+            children: noData(values?.city),
         },
         {
             key: 'state',
             label: 'State',
-            children: noData(values.state),
+            children: noData(values?.state),
         },
         {
             key: 'zip',
             label: 'ZIP Code',
-            children: noData(values.zip),
+            children: noData(values?.zip),
         },
         {
             key: 'bio',
             label: 'Bio',
             span: "filled",
-            children: noData(values.bio),
+            children: noData(values?.bio),
         },
     ];
 
@@ -374,6 +379,7 @@ const FormPg = () => {
     } = theme.useToken();
 
     const [form] = Form.useForm<FormFieldsType>();
+    const formValues = Form.useWatch([], form);
     const [messageAnt, contextHolder] = message.useMessage();
     const [searchParams, setSearchParams] = useSearchParams();
 
@@ -524,7 +530,7 @@ const FormPg = () => {
                                     <div className={`${current === 0 ? "" : "hidden"}`}><FormUserInfo /></div>
                                     <div className={`${current === 1 ? "" : "hidden"}`}><FormAddress /></div>
                                     <div className={`${current === 2 ? "" : "hidden"}`}><FormPgThree /></div>
-                                    <div className={`${current === 3 ? "" : "hidden"}`}><ConfirmDetails values={form?.getFieldsValue()} /></div>
+                                    <div className={`${current === 3 ? "" : "hidden"}`}><ConfirmDetails values={formValues} /></div>
 
                                     <div className="mt-6 flex justify-between items-center gap-3">
 

@@ -339,7 +339,7 @@ const ProfileDropDown = () => {
     return (
         <Dropdown
             trigger={['hover']}
-            dropdownRender={() => (
+            popupRender={() => (
                 <div
                     style={{
                         boxShadow: boxShadowSecondary,
