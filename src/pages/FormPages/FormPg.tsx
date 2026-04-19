@@ -231,7 +231,7 @@ const ConfirmDetails: React.FC<{ values: Partial<FormFieldsType> }> = ({
 }) => {
     console.log(values)
 
-    const items: DescriptionsProps['items'] = [
+    const userInfoItems: DescriptionsProps['items'] = [
         {
             key: 'fname',
             label: 'First Name',
@@ -252,12 +252,9 @@ const ConfirmDetails: React.FC<{ values: Partial<FormFieldsType> }> = ({
             label: 'Account Email',
             children: noData(values?.email),
         },
-        {
-            key: 'publicEmail',
-            label: 'Public Email',
-            span: "filled",
-            children: noData(values?.publicEmail),
-        },
+    ];
+
+    const addressItems: DescriptionsProps['items'] = [
         {
             key: 'address1',
             label: 'Address 1',
@@ -285,6 +282,15 @@ const ConfirmDetails: React.FC<{ values: Partial<FormFieldsType> }> = ({
             label: 'ZIP Code',
             children: noData(values?.zip),
         },
+    ];
+
+    const socialsItems: DescriptionsProps['items'] = [
+        {
+            key: 'publicEmail',
+            label: 'Public Email',
+            span: "filled",
+            children: noData(values?.publicEmail),
+        },
         {
             key: 'bio',
             label: 'Bio',
@@ -295,16 +301,40 @@ const ConfirmDetails: React.FC<{ values: Partial<FormFieldsType> }> = ({
 
     return (
         <>
-
-            <Descriptions
-                bordered
-                title={<Title level={4} >Confirm Your Details</Title>}
-                layout="vertical"
-                size="small"
-                items={items}
-            />
+            <Title level={4} className="mb-4">Confirm Your Details</Title>
+            
+            <div className="mb-6">
+                <Title level={5} className="mb-2" style={{ color: '#1890ff' }}>1. User Information</Title>
+                <Descriptions
+                    bordered
+                    layout="vertical"
+                    size="small"
+                    items={userInfoItems}
+                />
+            </div>
+            
+            <div className="mb-6">
+                <Title level={5} className="mb-2" style={{ color: '#1890ff' }}>2. Address Information</Title>
+                <Descriptions
+                    bordered
+                    layout="vertical"
+                    size="small"
+                    items={addressItems}
+                />
+            </div>
+            
+            <div className="mb-6">
+                <Title level={5} className="mb-2" style={{ color: '#1890ff' }}>3. Social Information</Title>
+                <Descriptions
+                    bordered
+                    layout="vertical"
+                    size="small"
+                    items={socialsItems}
+                />
+            </div>
+            
             <Text type="secondary" className="block mt-6">
-                Please review your information above. Click <span className="font-semibold">Done</span> to complete the process.
+                Please review your information above. Click <span className="font-semibold">Submit</span> to complete the process.
             </Text>
         </>
     );
@@ -406,18 +436,19 @@ const FormPg = () => {
                 [current]: 'finish',
                 [nextIndex]: 'process'
             }));
+            setCurrent(nextIndex);
         } catch {
             setStepStatuses(s => ({
                 ...s,
                 [current]: 'error',
-                [nextIndex]: 'process'
             }));
+            messageAnt.error("Please fill all required fields in this step");
         }
-        setCurrent(nextIndex);
     };
 
     const onChange = async (value: number) => {
         if (value > current) {
+            let allValid = true;
             for (let i = current; i < value; i++) {
                 const step = steps[i];
                 try {
@@ -431,7 +462,17 @@ const FormPg = () => {
                         ...s,
                         [i]: 'error',
                     }));
+                    allValid = false;
+                    messageAnt.error(`Please complete step ${i + 1} first`);
+                    break;
                 }
+            }
+            if (allValid) {
+                setStepStatuses(s => ({
+                    ...s,
+                    [value]: 'process'
+                }));
+                setCurrent(value);
             }
         } else {
             for (let i = value + 1; i <= current; i++) {
@@ -440,22 +481,12 @@ const FormPg = () => {
                     [i]: 'wait',
                 }));
             }
+            setStepStatuses(s => ({
+                ...s,
+                [value]: 'process'
+            }));
+            setCurrent(value);
         }
-        setStepStatuses(s => ({
-            ...s,
-            [value]: 'process'
-        }));
-        setCurrent(value);
-
-        /**
-         * from index 0 to value, forEach, validate fields and mark the status
-         * 
-         * if value > current
-         * update from current to value
-         * else from value to current, set to wait
-         * keep value ===  process
-         * 
-         */
     };
 
     const prev = () => {
@@ -534,18 +565,17 @@ const FormPg = () => {
 
                                     <div className="mt-6 flex justify-between items-center gap-3">
 
-                                        {/* {current > 0 && ( */}
                                         <ButtonElm
-                                            disabled={!(current > 0)}
+                                            disabled={!(current > 0) || addPending}
                                             type="default"
                                             size="large"
                                             onClick={() => prev()}
                                         >Previous
                                         </ButtonElm>
-                                        {/* )} */}
 
                                         {current < steps.length - 1 && (
                                             <ButtonElm
+                                                disabled={addPending}
                                                 type="primary"
                                                 size="large"
                                                 onClick={() => next()}
@@ -555,10 +585,11 @@ const FormPg = () => {
                                         {current === steps.length - 1 && (
                                             <ButtonElm
                                                 loading={addPending}
+                                                disabled={addPending}
                                                 type="primary"
                                                 size="large"
                                                 htmlType="submit"
-                                            >Done
+                                            >{addPending ? 'Submitting...' : 'Submit'}
                                             </ButtonElm>
                                         )}
                                     </div>
