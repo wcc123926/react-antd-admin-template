@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
-  // server: {
-  //   port: 5177
-  // }
+  server: {
+    port: 5177
+  }
 })
