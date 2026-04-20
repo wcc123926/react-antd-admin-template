@@ -168,9 +168,19 @@ const FormAddress = () => {
                             label="State"
                             name="state"
                             className="w-full"
-                            rules={[{ required: true, message: 'Please enter your state' }]}
+                            rules={[{ required: true, message: 'Please select your state' }]}
                         >
-                            <Input placeholder="Enter state (e.g., NY)" />
+                            <Select
+                                placeholder="Select state"
+                                showSearch
+                                optionFilterProp="label"
+                                defaultActiveFirstOption
+                                options={[
+                                    { label: 'New York', value: 'ny' },
+                                    { label: 'California', value: 'ca' },
+                                    { label: 'Texas', value: 'tx' }
+                                ]}
+                            />
                         </Form.Item>
                         <Form.Item
                             label="ZIP Code"
